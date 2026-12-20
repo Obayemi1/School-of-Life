@@ -1,0 +1,8 @@
+{
+  "applinks": {
+    "details": [{
+      "appIDs": ["REPLACE_TEAMID.com.schooloflife.app"],
+      "components": [{ "/": "/verify", "?": { "token": "?*" } }, { "/": "/reset", "?": { "token": "?*" } }, { "/": "/pay-return", "?": { "reference": "?*" } }]
+    }]
+  }
+}

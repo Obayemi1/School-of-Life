@@ -1,0 +1,31 @@
+{
+  "name": "school-of-life-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor wrapper that packages School of Life as an Android (.apk/.aab) and iOS (.ipa) app",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:web": "python scripts/build_web.py",
+    "bundle:native": "esbuild src/native.js --bundle --minify --format=iife --outfile=www/native.js",
+    "build": "npm run build:web && npm run bundle:native",
+    "sync": "npm run build && cap sync",
+    "assets": "python scripts/make_icons.py && capacitor-assets generate",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios",
+    "dev:build": "python scripts/build_web.py --dev && npm run bundle:native"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,1032 @@
+{
+ "id": "conflict",
+ "title": "Communication and Conflict in Relationships",
+ "audience": "Adults in Nigeria navigating family, friendship, work and marriage conflict",
+ "level": "Beginner",
+ "language": "English (Nigerian settings and names)",
+ "method": [
+  "watch",
+  "choose",
+  "practise",
+  "check"
+ ],
+ "pass_mark": "2 of 3 questions",
+ "sources": [],
+ "sources_note": "Fill after the research stage. Every source must be opened and verified by a human before it is cited.",
+ "lessons": [
+  {
+   "title": "Listen Before You Reply",
+   "skill": "Curiosity before accusation",
+   "setting": "Husband and wife, Surulere, Lagos",
+   "story": [
+    [
+     "n",
+     "Surulere, Lagos. It is the last Thursday of the month, and the third-floor flat smells of tomato, pepper and fried onions. Tunde has been home since five. He has changed out of his work shirt, swept the parlour, and warmed the stew Ngozi loves best, the one with extra ponmo that he learned to cook from his mother."
+    ],
+    [
+     "n",
+     "At seven o'clock he laid two plates on the table. At eight he covered them with a cloth. At nine he switched off the television, because he could not hear the gate over the noise. Every time a car turned into the compound he went to the window, and every time it was a neighbour."
+    ],
+    [
+     "n",
+     "He tells himself it is nothing. Ngozi works at a bank, and at month-end a bank has no closing time. But his stomach does not believe him. A few weeks ago a woman was robbed on their road at night. He cannot stop seeing the face of that woman on the news."
+    ],
+    [
+     "Mrs Okoro",
+     "Tunde, your wife is not back yet? It is past ten o'clock."
+    ],
+    [
+     "Tunde",
+     "She is at work, Ma. It is month-end."
+    ],
+    [
+     "Mrs Okoro",
+     "Hmm. Work. Just make sure it is work."
+    ],
+    [
+     "n",
+     "She goes back inside and her door clicks shut. Tunde stands in the corridor, feeling the old heat rise in his neck. He does not believe what the woman is hinting. But the words have been planted, and now they sit beside his worry like a second guest at the table."
+    ],
+    [
+     "n",
+     "Across the city, at the same hour, Ngozi is still at her desk on the sixth floor of her bank. The auditors arrived at noon with their folders and their polite, tireless questions. Every account has to balance before anyone may leave. She left home at a quarter past six this morning and has eaten two biscuits and half a bottle of water since."
+    ],
+    [
+     "n",
+     "Around eight, she thought of Tunde. She thought of asking Kehinde, who lives two streets from her, to carry word that she would be late. But Kehinde was already gone, and a supervisor was calling her name, and the thought slipped away. She told herself she would be home by ten."
+    ],
+    [
+     "n",
+     "Ten o'clock came and went. At half past ten the last file was signed. Ngozi took her bag and went out into the dark. At the bus stop the queue was long and nobody was in a good mood. A danfo came, then another, both full. When she finally squeezed onto a seat, the traffic crawled, and she watched the lights smear across the window and felt the ache climb from her heels to her back."
+    ],
+    [
+     "n",
+     "By the time the bus reached Surulere she had stopped being only tired. She was also afraid. She knew Tunde would be waiting. She knew his face when he was worried. It looked exactly like anger."
+    ],
+    [
+     "n",
+     "She climbed the stairs slowly with her shoes in her hand, because her feet could not bear them any longer. At ten past eleven she opened the door."
+    ],
+    [
+     "n",
+     "The parlour was bright. Two plates sat on the table under a cloth. Tunde was on the sofa, very straight, hands on his knees, like a man waiting outside a principal's office."
+    ],
+    [
+     "Tunde",
+     "So this is the time you come home? I have been sitting here like a fool."
+    ],
+    [
+     "Ngozi",
+     "Tunde, please. I have been at work since seven this morning."
+    ],
+    [
+     "Tunde",
+     "You could not send one person to tell me? One person? Anything could have happened to you."
+    ],
+    [
+     "Ngozi",
+     "I said not tonight. I am tired."
+    ],
+    [
+     "Tunde",
+     "Oh. So now I am the problem. I cook, I wait, I worry, and I am the problem."
+    ],
+    [
+     "n",
+     "Ngozi looked at the table, at the two plates under the cloth, and something in her chest moved. For a moment she almost said sorry. But he had said 'fool', and 'problem', and her tiredness was louder than her tenderness."
+    ],
+    [
+     "Ngozi",
+     "I do not have the strength for this."
+    ],
+    [
+     "n",
+     "She walked past him, down the corridor, and into the bedroom. The door closed a little harder than it needed to. Tunde heard the sound go through him like a slap."
+    ],
+    [
+     "n",
+     "He sat there for a long time. Then he took the plates to the kitchen and put the stew back on the stove without warming it. He lay down on the far edge of the bed, and the space between them felt wide enough for a river."
+    ],
+    [
+     "n",
+     "In the dark, Tunde thought: she does not care if I worry. I am the only one in this marriage who does."
+    ],
+    [
+     "n",
+     "Three feet away, Ngozi thought: he does not care what I carry. All he wants is somebody to blame."
+    ],
+    [
+     "n",
+     "Each was wrong about the other. Each was sure. Neither slept."
+    ],
+    [
+     "n",
+     "Morning comes slowly. The sun finds the curtains, the generator coughs next door, and the smell of cold stew drifts from the kitchen. Tunde is awake first. He can hear Ngozi turning over. He knows that whatever he says next, in the first minute of this day, will decide what kind of day it is, and perhaps what kind of week."
+    ]
+   ],
+   "choice": {
+    "prompt": "The next morning, Tunde wants to bring it up. What does he say?",
+    "options": [
+     {
+      "text": "\"You embarrassed me last night. You always do this.\"",
+      "rating": "poor",
+      "outcome": "Ngozi hears an attack. She defends herself with her own list: his moods, her long hours. Within minutes they are arguing about everything except what happened.",
+      "coach": "\"Always\" and \"you embarrassed me\" turn one event into a verdict on her character. People defend against verdicts instead of listening."
+     },
+     {
+      "text": "\"I was worried last night, and then I got angry. Can we talk? I want to understand what happened.\"",
+      "rating": "good",
+      "outcome": "Ngozi softens. She explains the audit and admits she could have sent word through a colleague. Tunde says that what hurt most was not knowing she was safe. They agree on a simple plan for late nights.",
+      "coach": "He named the feeling under the anger (worry), said what he wanted (to understand), and asked a question instead of delivering a verdict."
+     },
+     {
+      "text": "\"It's fine.\" He says nothing more and eats breakfast in silence.",
+      "rating": "ok",
+      "outcome": "The tension stays in the room. Ngozi senses something is wrong but does not know what. Two weeks later, the same situation happens, and this time the argument is bigger.",
+      "coach": "Avoiding the conversation feels peaceful but lets resentment grow. Silence is not the same as resolution."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "Think of a time someone close to you was late or let you down. What did you feel underneath the anger: worry, fear, feeling unimportant?",
+     "What would you have wanted the other person to ask you at that moment?",
+     "Which do you do more often when upset: attack, withdraw, or explain calmly? What does it cost you?"
+    ],
+    "script": "Complete this sentence for a real situation: \"I felt ____ when ____ because ____. What I would like is ____.\"",
+    "exercise": "In your next conversation with someone close, listen for two full minutes without interrupting. Then say back what you heard (\"So you felt...\") before you give your own view."
+   },
+   "check": [
+    {
+     "q": "Ngozi comes home late and Tunde is angry. Which opening is most likely to start a useful conversation?",
+     "opts": [
+      "\"Why do you never think about anyone but yourself?\"",
+      "\"I was worried about you. Can you tell me what happened?\"",
+      "\"Forget it. I will not ask again.\"",
+      "\"My mother warned me about this.\""
+     ],
+     "ans": 1,
+     "fb": "Naming your feeling and asking a genuine question invites explanation. The other options accuse, withdraw or bring in outside judgment."
+    },
+    {
+     "q": "Why does a word like \"always\" make arguments worse?",
+     "opts": [
+      "It is polite but too short",
+      "It turns one event into a judgment of the person, so they defend rather than listen",
+      "It shows you are being honest",
+      "It makes the other person apologise faster"
+     ],
+     "ans": 1,
+     "fb": "Generalisations feel unfair, because the listener can usually think of exceptions. They then argue the exception, not the issue."
+    },
+    {
+     "q": "After listening, what should you do before giving your own view?",
+     "opts": [
+      "Correct the facts at once",
+      "Say back what you understood, and check it",
+      "Wait for them to apologise first",
+      "Change the subject to keep the peace"
+     ],
+     "ans": 1,
+     "fb": "Reflecting back shows you heard them and often calms the conversation. You can then share your side."
+    }
+   ],
+   "objective": "Open a difficult conversation by naming your feeling and asking a question instead of accusing."
+  },
+  {
+   "title": "Speak Clearly About Money",
+   "skill": "\"I\" statements and specific requests",
+   "setting": "Two siblings, Port Harcourt and Ibadan",
+   "story": [
+    [
+     "n",
+     "Ibadan, a Tuesday evening. Bisi sits on a stool behind the counter of her provisions shop in Bodija market, with the day's takings in a biscuit tin and a hospital bill in her hand. She has read the bill four times. It does not get smaller."
+    ],
+    [
+     "n",
+     "Their mother, Mama Bisi to the whole neighbourhood and plain Mummy to her children, has been unwell for four months. First came the tests, then the drugs, then a week on a ward at the teaching hospital, then more tests. So far the total is three hundred thousand naira. Bisi has paid one hundred and eighty thousand of it from her shop and her salary as a part-time teacher. Her brother Chidi, in Port Harcourt, has sent twenty thousand, and a long message full of prayers."
+    ],
+    [
+     "n",
+     "The new bill is for another scan and a month of medicine. Eighty-five thousand naira. Bisi folds the paper in half, then in half again, as if folding it might help."
+    ],
+    [
+     "n",
+     "Her husband, Wale, has not complained. He has simply stopped asking whether she wants him to buy anything for the house. Last week their daughter, Tolu, came home with a note: school fees, due in two weeks. Bisi read it standing in the kitchen and said nothing, and Tolu watched her say nothing."
+    ],
+    [
+     "n",
+     "She has tried hinting. Two weeks ago she told Chidi on the phone, 'Things are very tight on this side.'"
+    ],
+    [
+     "Chidi",
+     "We will pray, Sister. God will provide."
+    ],
+    [
+     "n",
+     "She said amen, because one does. Then she sat on the edge of the bed and cried quietly, so Wale would not hear."
+    ],
+    [
+     "n",
+     "In Port Harcourt, at the same hour, Chidi is leaving the office of the logistics company where he works, having been told again that the salary will 'come in a few days.' He is thirty-four. His wife, Adaeze, had a baby in June. Rent is due next month, and the landlord has stopped smiling in the corridor."
+    ],
+    [
+     "n",
+     "Chidi has not told Bisi any of this. In his family, a man does not speak of shortage to his elder sister, who has been carrying people since she was twelve. He sends what he can and he sends prayers, which cost nothing, and he feels ashamed each time he does either."
+    ],
+    [
+     "n",
+     "He thinks, if Bisi needed more she would say so. Bisi thinks, if he cared he would ask. They have been living inside these two sentences for four months."
+    ],
+    [
+     "n",
+     "Tonight Bisi has decided to call. She has rehearsed it in her head for days, and in her head the words are sharp. She has a list ready: the times she paid, the times she took Mummy to the hospital in a taxi, the Saturday she cancelled her own birthday party to sit with the doctor. She knows the sentence she most wants to say. She can taste it. It begins with 'You never.'"
+    ],
+    [
+     "n",
+     "She also knows what usually follows that sentence in her family. First comes defence. Then comes a counter-list. Then comes silence for a week, and Mummy asking in a small voice why her children are not speaking."
+    ],
+    [
+     "n",
+     "The phone rings four times before Chidi answers."
+    ],
+    [
+     "Chidi",
+     "Sister! Good evening. How is the shop?"
+    ],
+    [
+     "Bisi",
+     "The shop is fine. How is work?"
+    ],
+    [
+     "Chidi",
+     "Fine, fine. Nothing special. Please, any news about Mummy's drugs?"
+    ],
+    [
+     "n",
+     "There it is, the question that sounds like care and lands like a door left open. Bisi looks at the bill in her hand. She looks at Tolu's school note pinned beside the till. She hears the market closing around her: shutters rattling, a woman calling a child, someone laughing too loudly at nothing."
+    ],
+    [
+     "Bisi",
+     "There is news. Another bill came today."
+    ],
+    [
+     "Chidi",
+     "Ah. How much?"
+    ],
+    [
+     "n",
+     "He asks it lightly, the way a man asks the price of something he already fears. On the line, there is a short pause that neither of them can read. Bisi cannot know that he is standing in a car park, counting the money in his account in his head and arriving at a number he is ashamed to say."
+    ],
+    [
+     "n",
+     "She does not know that he has been waiting for her to tell him exactly what to do, because he is afraid of doing it wrong. He does not know that she has been waiting for him to offer, because she is too tired to ask."
+    ],
+    [
+     "n",
+     "Her thumb is on the bill. The number is eighty-five thousand. The total so far is three hundred. Her share is one hundred and eighty."
+    ],
+    [
+     "Chidi",
+     "Sister? Are you there? How much is it?"
+    ],
+    [
+     "n",
+     "Bisi takes one breath. The next words out of her mouth can turn this into a solution, or into another quarrel between two people who love the same woman and cannot say so."
+    ]
+   ],
+   "choice": {
+    "prompt": "What should Bisi say about the bill?",
+    "options": [
+     {
+      "text": "\"You never help. I do everything in this family while you just send prayers.\"",
+      "rating": "poor",
+      "outcome": "Chidi, stung, lists his own expenses and his rent. The call ends with both of them hurt, and nothing is paid.",
+      "coach": "Insults and score-keeping start a contest about who suffers more. The actual need, the bill, gets lost."
+     },
+     {
+      "text": "\"I have paid one hundred and eighty thousand of the three hundred thousand, and I am struggling. Could you send sixty thousand by Friday, and tell me what you can do next month?\"",
+      "rating": "good",
+      "outcome": "Chidi is quiet, then says he did not realise how much she had carried. He sends fifty thousand that week and promises a monthly amount. They agree to share a short record of payments.",
+      "coach": "She gave facts, said how she feels, and asked for a specific amount and date. A clear request is easy to answer; a vague complaint is not."
+     },
+     {
+      "text": "She pays the bill herself and says nothing.",
+      "rating": "ok",
+      "outcome": "The bill is paid, but Bisi grows resentful. Chidi assumes things are under control and is surprised when she goes silent on him.",
+      "coach": "Silent sacrifice builds resentment. People cannot respond to a need they do not know about."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "Where in your life are you carrying more than your share, in money, time or emotional work? Who knows?",
+     "What facts (numbers, dates) could you state without accusing anyone?",
+     "What is the smallest, most specific request you could make this week?"
+    ],
+    "script": "Write an \"I\" statement with a request: \"I am ____ because ____. Could you ____ by ____?\"",
+    "exercise": "Choose one unspoken expectation in your family or friendships. Turn it into a specific request with an amount or a date, and make it this week."
+   },
+   "check": [
+    {
+     "q": "Which message is the clearest request?",
+     "opts": [
+      "\"You people should help more.\"",
+      "\"Could you send sixty thousand by Friday?\"",
+      "\"I will not say what I need; you should know.\"",
+      "\"Money is a sensitive topic.\""
+     ],
+     "ans": 1,
+     "fb": "A specific amount and date can be answered with yes, no or a counter-offer. Vague complaints cannot."
+    },
+    {
+     "q": "Bisi says nothing and pays everything herself. What is the most likely result?",
+     "opts": [
+      "Chidi starts helping on his own",
+      "Resentment grows and Chidi may not know why she is upset",
+      "The family becomes closer",
+      "The problem disappears"
+     ],
+     "ans": 1,
+     "fb": "Unspoken needs go unmet. Silence may keep the peace now but harms the relationship later."
+    },
+    {
+     "q": "What does an \"I\" statement do best?",
+     "opts": [
+      "Hides your feelings",
+      "Describes your experience without blaming",
+      "Proves the other person is wrong",
+      "Ends the conversation quickly"
+     ],
+     "ans": 1,
+     "fb": "\"I am struggling\" is harder to argue with than \"you never help\". It keeps the focus on the problem."
+    }
+   ],
+   "objective": "Make a specific request, with an amount or date, using an I statement."
+  },
+  {
+   "title": "Boundaries With Respect",
+   "skill": "Honouring elders while stating your decision",
+   "setting": "Daughter-in-law and mother-in-law, Abeokuta",
+   "story": [
+    [
+     "n",
+     "Abeokuta, the sixth day after the birth. The flat is full of the warm, milky smell of a new baby. Funmi, twenty-nine, sits on the sofa in a wrapper with her feet up, because everyone has told her to rest. She is not sure how to rest when she can hear three women in the kitchen deciding the shape of her son's first public day."
+    ],
+    [
+     "n",
+     "Her mother-in-law, Mama Kunle, arrived two days after the delivery with a bag, a pot, and a face that said she had come to stay as long as necessary. Funmi was grateful. Mama Kunle bathed the baby with practised hands, cooked pepper soup that made her recover faster than the doctor had promised, and sat up with them through the first colicky nights."
+    ],
+    [
+     "n",
+     "Funmi has not forgotten any of it. That is what makes the next part so difficult."
+    ],
+    [
+     "n",
+     "The naming ceremony is in two days. In their family the child receives his names on the eighth day, with prayers, a little honey, a little salt, a little water, and the whole family around him. Funmi and her husband Kunle had talked about it for months, lying awake: something small, at home, thirty people at most, close family, a few friends, a pot of jollof, and a good prayer."
+    ],
+    [
+     "n",
+     "This morning Funmi came out of the bedroom and found a printed list on the table. Two hundred names. Neighbours she had met once. Distant uncles. A pastor's whole family. Beside it was a card from the church hall, and a swatch of lace fabric in a blue she would never have chosen, with a note in Mama Kunle's neat handwriting: 'Aso ebi for the family. Three hundred yards.'"
+    ],
+    [
+     "Mama Kunle",
+     "My daughter, I have arranged everything. You only need to rest."
+    ],
+    [
+     "n",
+     "She says it kindly, setting down a bowl of soup beside the list. Her eyes are bright with pleasure, like a woman who has spent two days planning a gift."
+    ],
+    [
+     "Funmi",
+     "Mama, thank you. But this is a lot of people."
+    ],
+    [
+     "Mama Kunle",
+     "It is my first grandson. Should the whole town not hear his name? My own father had four hundred at my naming. Four hundred! What will people say if we do a small thing?"
+    ],
+    [
+     "n",
+     "Funmi feels her chest tighten. She knows what her own mother would say about this, and it is not what she is hearing. Her mother would say: 'It is your child.' But her mother is far away, and Mama Kunle is standing in her kitchen with a ladle."
+    ],
+    [
+     "n",
+     "In the doorway, Kunle appears, drying his hands on a towel. He is a gentle man, a quantity surveyor who measures things for a living and has never learned to measure a quarrel between his mother and his wife. He looks at the list. He looks at Funmi. He looks at the floor."
+    ],
+    [
+     "Kunle",
+     "Mama has done a lot, my love."
+    ],
+    [
+     "n",
+     "It is not exactly agreement. It is not exactly anything. Funmi hears the sentence she has heard from him before: not no, not yes, just a hand held out in both directions with nothing in it."
+    ],
+    [
+     "n",
+     "She thinks about the money. A hall for two hundred, food for two hundred, three hundred yards of lace that she and Kunle would have to pay for, or that Mama Kunle would pay for, and then expect to be thanked for in a particular way for years. She thinks about the baby, small and indifferent in his basket, who will remember none of it."
+    ],
+    [
+     "n",
+     "She also thinks about what Mama Kunle has done in these six days. She thinks of her up at four in the morning, boiling water for the baby's bath. She thinks of her singing a low hymn to him while Funmi slept. A woman does not do that out of malice. She does it out of love, and a lifetime of being told that love means taking charge."
+    ],
+    [
+     "Mama Kunle",
+     "The caterer is coming tomorrow. I have already paid the deposit."
+    ],
+    [
+     "n",
+     "Funmi's stomach drops. The deposit. The word closes the room like a door. If she says no now, she is not only refusing a plan, she is refusing money already spent and an elder's pride already invested."
+    ],
+    [
+     "n",
+     "The old thoughts come in a line. She is a guest in her own decision. She is the new wife, still, even with a child. In this house a woman of twenty-nine can bring a baby into the world and still be told to rest while others decide."
+    ],
+    [
+     "n",
+     "She remembers her own mother's voice, years ago, on her wedding day: 'You will have to learn how to say no without breaking anything.' Funmi had laughed then. She is not laughing now."
+    ],
+    [
+     "n",
+     "In the kitchen, the kettle begins to scream. Nobody moves to take it off. The baby stirs in his basket and makes a small sound, somewhere between a sigh and a question."
+    ],
+    [
+     "n",
+     "Mama Kunle is waiting. Kunle is waiting. Even the kettle seems to wait. Funmi folds her hands in her lap and realises that whatever she says in the next few seconds will tell all three people in this room who she intends to be in this family."
+    ]
+   ],
+   "choice": {
+    "prompt": "What does Funmi say?",
+    "options": [
+     {
+      "text": "\"It is my baby, so it is my decision. Please do not interfere.\"",
+      "rating": "poor",
+      "outcome": "Mama Kunle is deeply hurt. She tells relatives that Funmi has no respect. The ceremony goes ahead, but the relationship is strained for months.",
+      "coach": "The decision was right, but the delivery dismissed her role. Boundaries can be firm without denying someone's dignity."
+     },
+     {
+      "text": "\"Mama, thank you for everything you have done. We would like a small ceremony at home with close family. Would you lead the prayers and choose the food?\"",
+      "rating": "good",
+      "outcome": "Mama Kunle is quiet, then says she would be honoured to lead the prayers. She still sighs about the guest list, but she accepts it, and she prepares her famous pepper soup with pride.",
+      "coach": "Funmi acknowledged her contribution, stated the decision clearly, and offered a meaningful role. People accept limits more easily when they still feel valued."
+     },
+     {
+      "text": "She agrees to everything, then complains to Kunle that night.",
+      "rating": "poor",
+      "outcome": "The ceremony is not what they wanted. Kunle feels caught between the two women and resents being asked to fix it afterwards.",
+      "coach": "Agreeing outwardly and complaining privately avoids conflict today and creates more tomorrow. The conversation needs to happen with the person concerned."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "Where do you struggle to say no, and to whom? What do you fear will happen if you do?",
+     "What does the other person genuinely contribute that you can acknowledge sincerely?",
+     "What is one thing they could still do that would let them feel respected?"
+    ],
+    "script": "Practise the pattern: \"Thank you for ____. Our decision is ____. I would love your help with ____.\"",
+    "exercise": "Choose one boundary you have been avoiding. Write the three-part sentence above, say it aloud twice, then say it to the person, or to a trusted friend as practice."
+   },
+   "check": [
+    {
+     "q": "What is the best way to turn down an elder's plan?",
+     "opts": [
+      "Say nothing and do what you want later",
+      "Thank them, state your decision plainly, and offer a role",
+      "Argue until they give in",
+      "Ask your spouse to tell them"
+     ],
+     "ans": 1,
+     "fb": "Appreciation, clarity and an invitation to take part lets the elder keep dignity and lets you keep your decision."
+    },
+    {
+     "q": "Why did Funmi's first answer (\"it is my decision\") backfire?",
+     "opts": [
+      "It was too polite",
+      "It was correct but dismissed the elder's role and care",
+      "It was too long",
+      "It involved her husband"
+     ],
+     "ans": 1,
+     "fb": "Being right does not guarantee being heard. Tone and respect decide whether people can accept what you say."
+    },
+    {
+     "q": "Kunle stays silent while his wife and mother disagree. What would help most?",
+     "opts": [
+      "Keep staying silent",
+      "Support his wife's plan kindly and gently in front of his mother",
+      "Leave the house",
+      "Take his mother's side"
+     ],
+     "ans": 1,
+     "fb": "A spouse who stays silent leaves the other to carry the whole conflict. Calm, visible support makes boundaries easier to hold."
+    }
+   ],
+   "objective": "State a decision respectfully to an elder while offering them a meaningful role."
+  },
+  {
+   "title": "Raising a Hard Topic Early",
+   "skill": "Speaking up before resentment builds",
+   "setting": "Two old friends, Kano",
+   "story": [
+    [
+     "n",
+     "Kano, on a Sunday morning after church. The compound of the Redeemer's parish is full of people in their best clothes, greeting each other, tying and untying headscarves, calling children back from the road. Emeka stands near the gate with his wife, Chinwe, shaking hands, smiling at the right moments, and not hearing a word anyone says."
+    ],
+    [
+     "n",
+     "Four months ago he lent his friend Dayo fifty thousand naira. It was a Tuesday evening and Dayo came to his shop in Sabon Gari with his hands twisting together. His daughter's school had sent her home for unpaid fees. The head teacher had said, politely and finally, that she could not return until the balance was cleared."
+    ],
+    [
+     "Dayo",
+     "Emeka, I swear to God, next month. The very day my salary comes."
+    ],
+    [
+     "n",
+     "Emeka did not hesitate. The two men had arrived in Kano the same year, as young men with one suitcase each. They had eaten at the same cheap restaurants, lived in the same boys' quarters, and carried each other's burdens without counting. He counted out the notes and said, 'Do not worry about it.' And he meant it."
+    ],
+    [
+     "n",
+     "Next month came. Dayo did not mention it. Emeka told himself that men forget, that schools are slow to pay their teachers, that he should be patient. The second month came, and the third. The fourth is now ending."
+    ],
+    [
+     "n",
+     "Meanwhile the spare-parts business has been quiet. Emeka needed that money to restock before the rainy season, and without it he has been turning customers away. Last week he missed an order from a regular buyer because his shelves were empty. Chinwe asked what was wrong, and he said, 'Business is slow,' which was true, and not the whole truth."
+    ],
+    [
+     "n",
+     "He has noticed small things. Dayo wore new shoes to church two weeks ago, clean and glossy, and Emeka's eyes went to them the way a tongue goes to a sore tooth. Dayo now sits near the front. He laughs loudly. And somewhere in the past month, Emeka caught himself letting Dayo's calls ring out."
+    ],
+    [
+     "n",
+     "That is the part that scares him. He is not just angry. He is avoiding. The friend he once called every day has become a name on a screen he dreads. A friendship can die of a debt without either man ever saying a harsh word."
+    ],
+    [
+     "Chinwe",
+     "You are staring at that man like you want to fight him."
+    ],
+    [
+     "Emeka",
+     "I am not staring."
+    ],
+    [
+     "Chinwe",
+     "Emeka. It is the money, abi? Why do you not just ask him?"
+    ],
+    [
+     "Emeka",
+     "A man does not chase another man for money. It is embarrassing."
+    ],
+    [
+     "Chinwe",
+     "Is it more embarrassing than what you are doing now?"
+    ],
+    [
+     "n",
+     "He has no answer. He looks across the compound. Dayo is there, carrying his small daughter on his hip, the same girl whose school fees Emeka paid. She is laughing at something. Dayo is laughing too, but his laugh has a thin edge, and for a moment Emeka sees something he has not allowed himself to see: the man's eyes are tired."
+    ],
+    [
+     "n",
+     "What Emeka does not know is the other half of the story. Dayo teaches at a private school that has not paid its staff for three months. He has been borrowing from his brother-in-law to buy food. The shoes were a gift from that same brother-in-law, passed on out of pity. Dayo wore them to church because his old pair had split, and he was ashamed of the way he must have looked."
+    ],
+    [
+     "n",
+     "And Dayo has been avoiding Emeka for the same reason Emeka has been avoiding him. Every time he sees his friend, he remembers the debt. Every time he remembers the debt, shame rises like heat. Shame makes a man silent. Silence makes a friend suspicious. Suspicion makes a friend withdraw. Neither of them knows that the other is suffering."
+    ],
+    [
+     "n",
+     "Now Dayo has spotted them. He lifts a hand, grinning, and starts across the compound with the child on his hip."
+    ],
+    [
+     "Dayo",
+     "My brother! Long time. Where have you been hiding? Let us meet this weekend."
+    ],
+    [
+     "n",
+     "Emeka's face goes tight. His mouth is dry. He glances at Chinwe, who raises her eyebrows. He looks at the girl, who waves at him with the open, trusting hand of someone who has never heard of money."
+    ],
+    [
+     "n",
+     "He values this friendship. He needs this money. If he says nothing, the friendship will quietly die while both men smile in the church compound. If he says it badly, the friendship may die loudly, and in front of everyone."
+    ],
+    [
+     "n",
+     "The sun is climbing. The hymn from the hall is ending. People are starting to drift toward their cars. He has perhaps one minute before Dayo reaches him, and he cannot tell whether the quickening in his chest is anger, fear, or love."
+    ]
+   ],
+   "choice": {
+    "prompt": "How should Emeka bring it up?",
+    "options": [
+     {
+      "text": "He makes jokes: \"So, are the new shoes paid for from my money?\"",
+      "rating": "poor",
+      "outcome": "Dayo laughs uneasily, hears the sting, and becomes defensive. The topic is raised but no plan is made. The next meeting is awkward.",
+      "coach": "Hinting through jokes is unclear and can feel like an ambush. Being direct but kind is more respectful."
+     },
+     {
+      "text": "\"Dayo, I value our friendship, so I want to speak plainly about the fifty thousand. I know things can be tight. Can we agree on a plan, maybe ten thousand a month?\"",
+      "rating": "good",
+      "outcome": "Dayo is embarrassed but relieved. He admits he had been avoiding Emeka out of shame. They agree on the monthly plan. The friendship feels lighter than it has in months.",
+      "coach": "Emeka named the value of the relationship, stated the issue plainly, acknowledged the other person's situation and offered a workable plan."
+     },
+     {
+      "text": "He tells mutual friends how Dayo has treated him.",
+      "rating": "poor",
+      "outcome": "The story reaches Dayo before Emeka does. Dayo feels betrayed and publicly shamed. The loan is still unpaid and the friendship is damaged.",
+      "coach": "Talking about someone instead of to them turns a private problem into a public one. Go to the person first."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "What is something you have been avoiding saying to someone? How long has it been?",
+     "What do you fear will happen if you raise it? What may happen if you do not?",
+     "What do you value about this person that you can say at the start?"
+    ],
+    "script": "Write an opening: \"I value ____, so I want to talk openly about ____. What I would like is ____. What do you think?\"",
+    "exercise": "Pick one small issue you have been avoiding and raise it this week, in private, at a calm time. Write down afterwards how it went and what you learned."
+   },
+   "check": [
+    {
+     "q": "Why is it usually better to raise an issue early?",
+     "opts": [
+      "The other person will have forgotten it",
+      "Resentment is smaller and easier to resolve",
+      "It lets you collect more complaints",
+      "It avoids any conversation"
+     ],
+     "ans": 1,
+     "fb": "Small issues are easier to discuss than months of silent resentment."
+    },
+    {
+     "q": "Which is the best opening to discuss an unpaid loan?",
+     "opts": [
+      "\"I know you are broke, so I am sure you cannot pay.\"",
+      "\"I value our friendship, so I want to speak plainly about the money. Can we agree on a plan?\"",
+      "\"Everyone knows you are unreliable.\"",
+      "\"I will tell the others about this.\""
+     ],
+     "ans": 1,
+     "fb": "Starting with the value of the relationship and ending with a plan invites cooperation."
+    },
+    {
+     "q": "Emeka talks about the loan to mutual friends instead of Dayo. What is the likely effect?",
+     "opts": [
+      "Dayo pays faster",
+      "Dayo feels shamed and betrayed, making repayment harder",
+      "The problem is solved quietly",
+      "Nothing changes"
+     ],
+     "ans": 1,
+     "fb": "Going around someone breaks trust. Speak to the person directly and privately first."
+    }
+   ],
+   "objective": "Raise a sensitive issue privately and early, and propose a workable plan."
+  },
+  {
+   "title": "Standing Up Without Starting a Fight",
+   "skill": "Assertiveness at work",
+   "setting": "Two colleagues, an office in Victoria Island",
+   "story": [
+    [
+     "n",
+     "Victoria Island, Lagos. The sales department of a beverage distribution company occupies half of the ninth floor, an open-plan space where the air conditioning is either too cold or off. Halima Yusuf has the desk by the window, which looks out over a car park and, beyond it, a strip of grey water that she has stopped noticing."
+    ],
+    [
+     "n",
+     "For three weeks she has lived inside a spreadsheet. The company wants to understand why sales in the north-west region dropped in the last quarter. Nobody asked her to solve it. Her manager, Mr Okonkwo, mentioned it in passing, and Halima, who grew up in Kaduna and knows the markets there, said she would take a look."
+    ],
+    [
+     "n",
+     "She took more than a look. She called distributors. She compared delivery routes. She worked on the train of figures late into the night, after the others had gone home, and finally found the pattern: the drop was not about demand at all. Two key trucks had been delayed at the same depot for six weeks, and three large retailers had quietly switched suppliers."
+    ],
+    [
+     "n",
+     "On Friday afternoon, she finished the draft. She was pleased and slightly shy about it. She sent it to her colleague Segun for comments, because he sits across from her, because he is friendly, and because she wanted a second pair of eyes."
+    ],
+    [
+     "Segun",
+     "Halima, this is brilliant. Seriously. Leave it with me. I will go through it over the weekend."
+    ],
+    [
+     "Halima",
+     "Thank you. I would be glad of any suggestions."
+    ],
+    [
+     "n",
+     "She went home that evening feeling lighter than she had in weeks. She told her mother on the phone, 'I think I have done something good.' She slept well for the first time in a month."
+    ],
+    [
+     "n",
+     "Tuesday morning, the monthly sales review. A long table in the glass-walled meeting room. Mr Okonkwo at the head, three regional managers beside him, a plate of small chin-chin that nobody touches. Halima sits at the far end with her notebook, because Segun told her on Monday that he would 'present the headline points' and she would be there 'in case of questions.'"
+    ],
+    [
+     "n",
+     "She did not argue. It seemed reasonable. She is quieter than Segun, and he is senior by two years, and she assumed that her name would be on the first slide."
+    ],
+    [
+     "n",
+     "It is not. The first slide says 'North-West Recovery Analysis,' and under it, in clean letters, 'Prepared by Segun Bakare and Team.'"
+    ],
+    [
+     "Segun",
+     "So, after several weeks of work, my team and I have identified the cause of the north-west decline."
+    ],
+    [
+     "n",
+     "Halima feels the sentence arrive in her body before it arrives in her mind. 'My team and I.' She does not have a team. She has a desk, a notebook, a reputation for being careful, and three weeks of nights."
+    ],
+    [
+     "n",
+     "He goes through her slides, one by one. He uses her phrases. The depot delay, the retailers who switched suppliers, the recommendation to add a second route. He does not look at her once. When he reaches the chart she spent two evenings making, he says, 'This is where it gets interesting,' and the managers lean forward."
+    ],
+    [
+     "Mr Okonkwo",
+     "Excellent work, Segun. This is exactly the kind of initiative we need. Well done to you and the team."
+    ],
+    [
+     "n",
+     "The managers nod. Someone says 'Impressive.' Someone else writes his name on a pad. Halima sits at the end of the table with her hands folded, her face still, her ears burning."
+    ],
+    [
+     "n",
+     "Two voices speak inside her. One says: stand up now. Say, 'That is my analysis.' Let every face in the room turn to you. The other says: stay quiet, because you are new, because you are not sure, because the room is full of people who could make your life harder."
+    ],
+    [
+     "n",
+     "A third voice, smaller, almost a whisper, says: be careful. You will have to work with him tomorrow."
+    ],
+    [
+     "n",
+     "The meeting ends. Chairs scrape. People file out, congratulating Segun at the door, shaking his hand. He accepts it all with a modest smile, the smile of a man who believes, or has persuaded himself, that he has done nothing wrong."
+    ],
+    [
+     "n",
+     "Halima stays in her seat a moment longer. She wonders whether he planned it, or whether he simply drifted into it, one small convenient step after another, the way people do when the pressure of a promotion is close and the person who did the work is not complaining."
+    ],
+    [
+     "n",
+     "When she finally walks back to her desk, Segun is already there, leaning on the partition, smiling at her with warmth that looks almost genuine."
+    ],
+    [
+     "Segun",
+     "Halima, you were quiet in there. Everything alright?"
+    ],
+    [
+     "n",
+     "Around them, the open-plan office hums. A printer is feeding paper. Someone is laughing at the water dispenser. Halima looks at Segun's face and understands that she has about three seconds to decide what kind of person she will be at work from now on."
+    ]
+   ],
+   "choice": {
+    "prompt": "What does Halima do?",
+    "options": [
+     {
+      "text": "Interrupt in the meeting: \"That is my work, and everybody here should know Segun is lying.\"",
+      "rating": "poor",
+      "outcome": "The room goes silent. The managers are uncomfortable and Segun is furious. Halima gets credit, but is seen as hard to work with, and the relationship is ruined.",
+      "coach": "Public confrontation can win the point and lose the room. It also leaves the other person no way to back down."
+     },
+     {
+      "text": "Speak to Segun privately: \"In Tuesday's meeting my analysis was presented without my name. I would like us to agree how credit is shared. Could I present the next one?\"",
+      "rating": "good",
+      "outcome": "Segun is defensive at first, then admits he got carried away. He agrees to correct it with the managers and to share the next presentation.",
+      "coach": "Private, specific and calm, with a clear request. Assertiveness means respecting both yourself and the other person."
+     },
+     {
+      "text": "She says nothing and tells colleagues over lunch.",
+      "rating": "poor",
+      "outcome": "The story spreads, Segun hears it second-hand, and trust drops across the team. Halima still has no credit.",
+      "coach": "Complaining sideways spreads the conflict without solving it. Speak directly to the person concerned."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "Do you tend to be passive (say nothing), aggressive (attack) or assertive (clear and respectful)? Give an example.",
+     "In a past work conflict, what did you do, and what would you do differently?",
+     "What request could you make clearly, specifically and calmly?"
+    ],
+    "script": "Use the formula: \"When ____ happened, I felt ____. I would like ____. Can we agree on that?\"",
+    "exercise": "Write down a recent situation at work or home where you stayed silent. Rewrite what you wish you had said using the formula, then practise saying it aloud."
+   },
+   "check": [
+    {
+     "q": "Which describes assertive behaviour?",
+     "opts": [
+      "Staying silent to avoid conflict",
+      "Stating your needs clearly and respectfully",
+      "Attacking the other person's character",
+      "Complaining to coworkers"
+     ],
+     "ans": 1,
+     "fb": "Assertiveness is clear, calm and respectful. Passive and aggressive responses both fail one side."
+    },
+    {
+     "q": "Why is a private conversation usually better than a public confrontation?",
+     "opts": [
+      "It is easier to avoid the topic",
+      "It lets the other person respond without losing face",
+      "It means you never have to follow up",
+      "Public is always better"
+     ],
+     "ans": 1,
+     "fb": "People can change course more readily when they are not being watched. Privacy lowers defensiveness."
+    },
+    {
+     "q": "What makes Halima's private request strong?",
+     "opts": [
+      "It is vague and emotional",
+      "It names a specific event and a specific request",
+      "It threatens a report to management",
+      "It includes everyone's faults"
+     ],
+     "ans": 1,
+     "fb": "A specific event plus a specific request is hard to misunderstand and easy to act on."
+    }
+   ],
+   "objective": "Address a workplace credit dispute assertively and in private."
+  },
+  {
+   "title": "Making Peace After a Fight",
+   "skill": "Apology and repair",
+   "setting": "Father and son, Ibadan",
+   "story": [
+    [
+     "n",
+     "Ibadan, a Saturday evening in September. The Adeyemi house sits at the end of a quiet road, a white bungalow with a verandah, a mango tree, and a gate that has been painted the same green for thirty years. Mr Adeyemi, a retired civil engineer, is on the verandah reading the newspaper he has already read twice, because today his son's results came in."
+    ],
+    [
+     "n",
+     "Tobi, eighteen, has been offered a place to study engineering. His father has told six neighbours, two former colleagues, and the man who sells him newspapers. He has called his sister in Abuja. He has asked his wife, Folake, to prepare jollof rice and fried plantain for dinner, and has set the table himself, which he rarely does."
+    ],
+    [
+     "Mr Adeyemi",
+     "My son, an engineer. Another one in the family. Thirty-five years I spent building roads, and now you will build bridges."
+    ],
+    [
+     "n",
+     "He says it with such open joy that Tobi, standing in the doorway with a plate in his hand, cannot speak at first. He has known for six months that this moment was coming. He has rehearsed every version of this conversation, in the bathroom, on his bed, on the long walk home from rehearsals."
+    ],
+    [
+     "n",
+     "Because Tobi does not want to build bridges. He wants to write songs. Since he was fourteen he has filled notebooks with melodies and lyrics. He plays the keyboard at church on Sundays and plays the talking drum at his cousin's weddings. Last term, a music teacher told him he had a real gift and asked whether he had considered studying it properly."
+    ],
+    [
+     "n",
+     "He applied in secret. He sat the audition in a rented hall, in a borrowed shirt, with his heart going like a drum. A fortnight ago, a letter came from a university music department. He has read it so often that the paper has gone soft."
+    ],
+    [
+     "n",
+     "He has not told anyone but his mother, who held the letter in both hands and said only, 'You must tell your father yourself.'"
+    ],
+    [
+     "n",
+     "At dinner, the jollof is perfect. Mr Adeyemi raises a glass of malt and proposes a toast. Folake smiles carefully, watching her son. Tobi puts his fork down."
+    ],
+    [
+     "Tobi",
+     "Daddy, there is something I need to say."
+    ],
+    [
+     "Mr Adeyemi",
+     "Of course. Say it."
+    ],
+    [
+     "Tobi",
+     "I do not want to study engineering. I applied to study music. I have been offered a place."
+    ],
+    [
+     "n",
+     "The silence is so complete that the sound of the ceiling fan seems loud. Mr Adeyemi puts down his glass very slowly."
+    ],
+    [
+     "Mr Adeyemi",
+     "Music? You want to be a drummer at weddings? After all I have sacrificed?"
+    ],
+    [
+     "Tobi",
+     "It is not just weddings. I have been writing since I was fourteen. You have never even listened."
+    ],
+    [
+     "Mr Adeyemi",
+     "Listened? I have listened to noise coming from your room for four years! What does noise pay? Who will feed you? Who will pay your rent?"
+    ],
+    [
+     "Tobi",
+     "Maybe I will find a way, Daddy. Maybe you could ask me how."
+    ],
+    [
+     "Mr Adeyemi",
+     "Do not talk to me like that in my house!"
+    ],
+    [
+     "n",
+     "Both men are on their feet now. Their voices have climbed past the point where either can hear the other. Folake stands in the kitchen doorway, one hand on the frame, saying, 'Please, please,' to no one in particular."
+    ],
+    [
+     "n",
+     "The words come out the way they do when two people who love each other are frightened. 'Ungrateful.' 'Never listens.' 'You do not understand me.' 'I know what is best.' Each of them is saying something true and something terrible in the same breath."
+    ],
+    [
+     "n",
+     "Then Tobi turns, takes his jacket from the chair, and walks out. The front door shuts behind him. The dinner sits on the table. The jollof cools. No one eats."
+    ],
+    [
+     "n",
+     "Mr Adeyemi spends the next two hours on the verandah, in the dark, with the newspaper folded in his lap. The mango tree moves a little in the wind. Somewhere in the distance, a generator hums and a dog barks and a woman calls someone's name."
+    ],
+    [
+     "n",
+     "He is angry, still. But under the anger something else is turning over, an old stone he has not lifted in decades. He is remembering a boy of nineteen, sitting in another house, in another time, in front of another father. He had wanted to study history. He had loved it. His own father, a stern headmaster, had said, 'History will not feed you. Engineering will.' And that had been the end of the conversation."
+    ],
+    [
+     "n",
+     "He did become an engineer. He was a good one. He built roads that people still drive on. But there are nights, even now, when he stands in the bookshop and holds a history book in his hand and wonders who he might have been."
+    ],
+    [
+     "n",
+     "Folake comes out and sits beside him without speaking. After a long while she says, quietly:"
+    ],
+    [
+     "Folake",
+     "He is your son. He is not your younger self."
+    ],
+    [
+     "n",
+     "Mr Adeyemi does not answer. But he does not argue, either. He knows she is right, and he knows that knowing it will not make tomorrow easy."
+    ],
+    [
+     "n",
+     "At midnight Tobi comes home and goes straight to his room. His light stays on until almost dawn. In the morning, there is a shaft of sun on the verandah, a smell of tea from the kitchen, and a door at the end of the corridor that neither of them knows how to open."
+    ]
+   ],
+   "choice": {
+    "prompt": "The next morning, what does Mr Adeyemi say to his son?",
+    "options": [
+     {
+      "text": "\"You will understand when you are a father. I decide, and that is final.\"",
+      "rating": "poor",
+      "outcome": "Tobi nods stiffly and stops talking about it. He accepts the place but pulls away from his father. The silence between them lasts for years.",
+      "coach": "Authority can end the argument and still lose the relationship. Obedience is not the same as understanding."
+     },
+     {
+      "text": "\"I am sorry I shouted. I was afraid for your future. Tell me why music matters to you, and I will listen before I speak.\"",
+      "rating": "good",
+      "outcome": "Tobi is surprised. He plays his father a song he wrote. They talk for an hour, and agree to a plan: Tobi will visit the music department, and they will both meet an admissions officer before deciding.",
+      "coach": "A real apology names what you did (shouted), shares the feeling beneath it (fear), and opens a door to listen. It does not demand the other person agree."
+     },
+     {
+      "text": "He says nothing about it and leaves a plate of food outside Tobi's room.",
+      "rating": "ok",
+      "outcome": "Tobi eats, and the gesture is felt, but the argument is never discussed. The decision hangs unresolved for weeks.",
+      "coach": "Kind gestures are valuable, but they do not replace a conversation. Pair care with words."
+     }
+    ]
+   },
+   "workbook": {
+    "reflect": [
+     "Think of a conflict that was never properly repaired. What happened, and what would repair look like?",
+     "What do you need to take responsibility for, without adding \"but you...\"?",
+     "What fear or hope sits underneath your position?"
+    ],
+    "script": "Write an apology: \"I am sorry that I ____. I was feeling ____. I would like to understand ____. What would help?\"",
+    "exercise": "Choose one relationship that needs repair. Deliver a sincere apology without excuses, then ask one open question and listen without interrupting."
+   },
+   "check": [
+    {
+     "q": "Which is the strongest part of a real apology?",
+     "opts": [
+      "\"I am sorry you feel that way.\"",
+      "\"I am sorry I shouted. That was wrong of me.\"",
+      "\"I am sorry, but you made me angry.\"",
+      "\"Let us just forget it.\""
+     ],
+     "ans": 1,
+     "fb": "A real apology names what you did and takes responsibility. \"But\" turns it into an excuse."
+    },
+    {
+     "q": "Why did Mr Adeyemi's \"I decide, and that is final\" fail?",
+     "opts": [
+      "It was too gentle",
+      "It ended the argument but damaged trust and understanding",
+      "It was too short",
+      "It was unfair to the mother"
+     ],
+     "ans": 1,
+     "fb": "Winning by authority leaves the real issue unresolved and costs the relationship."
+    },
+    {
+     "q": "After an apology, what should you do next?",
+     "opts": [
+      "Demand forgiveness quickly",
+      "Ask an open question and listen",
+      "Change the subject",
+      "List the other person's mistakes"
+     ],
+     "ans": 1,
+     "fb": "Listening shows the apology is genuine and starts the real work of repair."
+    }
+   ],
+   "objective": "Offer a sincere apology that names the act, shares the feeling beneath it, and invites listening."
+  }
+ ]
+}

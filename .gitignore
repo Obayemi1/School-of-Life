@@ -1,0 +1,13 @@
+server/school.db
+server/school.db-*
+pipeline/dist/
+__pycache__/
+server/outbox/
+mobile/www/
+server/wellknown/
+server/private/
+server/.datakey
+node_modules/
+mobile/node_modules/
+mobile/android/
+mobile/ios/
