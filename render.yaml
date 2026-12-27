@@ -1,11 +1,12 @@
 # Render Blueprint for School of Life. Create it from the Render dashboard: New > Blueprint > pick this repository.
-# SQLite needs a persistent disk, and Render only offers disks on paid instances, so this uses the Starter plan.
+# FREE plan: no card needed, but there is no persistent disk. The database and uploads live in /tmp and are WIPED on every
+# restart, redeploy and idle spin-down. Fine for a demo; for real users switch to `plan: starter` and add the disk (see DEPLOY.md).
 # Run exactly ONE instance (SQLite cannot be shared between servers).
 services:
   - type: web
     name: school-of-life
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: echo "no dependencies to install"
     startCommand: python server/server.py
     healthCheckPath: /healthz
@@ -25,7 +26,7 @@ services:
       - key: SOL_PROXY_HOPS
         value: "1"
       - key: SOL_DATA_DIR
-        value: /var/data
+        value: /tmp/sol-data
       - key: SOL_PUBLIC_URL        # https://<your-service>.onrender.com, or your own domain once connected
         sync: false
       - key: SOL_SMTP_HOST         # e.g. smtp.brevo.com / smtp.resend.com / smtp.gmail.com

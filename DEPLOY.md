@@ -1,8 +1,19 @@
 # Deploying School of Life on Render
 
-What you get: one Python web service that serves the website and the API, with the database and uploaded files on a
-persistent disk. (Free instances have no disk, so the database and every upload would vanish on each restart. That is
-why `render.yaml` uses the Starter plan, about US$7/month plus US$0.25/GB for the disk. Check Render's current pricing.)
+What you get: one Python web service that serves the website and the API.
+
+**This blueprint uses Render's Free plan** (no card needed). Free instances have no persistent disk, so the database
+(accounts, enrolments, certificates) and uploads are **wiped on every restart, redeploy and idle spin-down** (after about
+15 minutes without traffic; the next visit takes about a minute to wake it). Use it for a demo only.
+
+To keep data for real users, upgrade: in `render.yaml` set `plan: starter`, set `SOL_DATA_DIR` to `/var/data`, and add
+```
+    disk:
+      name: sol-data
+      mountPath: /var/data
+      sizeGB: 1
+```
+under the service (Starter is about US$7/month plus US$0.25/GB for the disk; check Render's current pricing).
 
 ## Before you start
 1. **Email (SMTP).** The server refuses to start in production without it, because sign-up and password reset depend on email.
@@ -38,7 +49,7 @@ There are none in this version: every course is free. (The Paystack code is in t
 
 ## Things to know
 - **One instance only.** SQLite lives on one disk; do not scale to several instances. Deploys cause a short restart.
-- **Backups.** Render takes daily disk snapshots on paid disks; also copy `/var/data/school.db` somewhere else regularly. Test a restore once.
+- **Backups.** On the free plan there is nothing to back up. On a paid disk Render takes daily snapshots; also copy `/var/data/school.db` somewhere else regularly and test a restore once.
 - **Rate limits/captcha** are kept in memory, so they reset on restart. That is fine for one instance.
 - `SOL_PROXY_HOPS=1` tells the server to trust one proxy for the visitor's address. If the sign-in rate limit seems to treat everyone as one person (or nobody as limited), check this value.
 - **Mobile apps** must be built against your https address: `SOL_API_BASE=https://YOUR-URL python mobile/scripts/build_web.py`, and the domain must be added to the app-link files in `mobile/deeplinks/`.
