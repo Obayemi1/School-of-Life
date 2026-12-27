@@ -10,10 +10,6 @@ services:
     buildCommand: echo "no dependencies to install"
     startCommand: python server/server.py
     healthCheckPath: /healthz
-    disk:
-      name: sol-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10
