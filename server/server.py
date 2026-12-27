@@ -5,8 +5,6 @@ Run:   python server/server.py            (serves http://127.0.0.1:8000)
 Env:   PORT, HOST, SOL_DB (sqlite path), SOL_SECURE_COOKIES=1 (set when served over HTTPS)
        SOL_PUBLIC_URL   address people use, put in email links (default http://localhost:PORT)
        SOL_SMTP_HOST, SOL_SMTP_PORT (587), SOL_SMTP_USER, SOL_SMTP_PASS, SOL_MAIL_FROM   real email
-       SOL_PAYSTACK_SECRET   Paystack secret key (sk_test_… to try, sk_live_… to charge real cards). Payments are off while empty.
-       SOL_TUTOR_SHARE_PERCENT   tutor's share of each sale, default 70 (placeholder until the Revenue Sharing Agreement is final)
        SOL_DATA_DIR   folder for the database and private uploads (a persistent disk when hosted); SOL_PROXY_HOPS=1 behind one reverse proxy
        SOL_ENV=production   refuses to start without SMTP (no dev outbox in production)
 
@@ -22,7 +20,6 @@ Security notes
 """
 import base64, datetime, hashlib, hmac, json, os, random, re, secrets, smtplib, sqlite3, ssl, sys, threading, time
 from email.message import EmailMessage
-from cryptography.fernet import Fernet, InvalidToken
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -48,7 +45,6 @@ OUTBOX = Path(__file__).resolve().parent / "outbox"
 WELLKNOWN = Path(__file__).resolve().parent / "wellknown"
 ASYNC_MAIL = True
 PRIVATE = DATA_DIR / "private"        # uploaded identity documents: never served as static files
-KEY_FILE = Path(__file__).resolve().parent / ".datakey"      # development encryption key (production uses SOL_DATA_KEY)
 MAX_UPLOAD = 4_300_000   # JSON body for one base64 upload
 MAX_FILE = 3_000_000     # decoded file size
 AGREEMENT_VERSION = "draft-1"
@@ -59,14 +55,8 @@ LEVELS = {"beginner":"Beginner","intermediate":"Intermediate","advanced":"Advanc
 LANGS = ["English","Yoruba","Igbo","Hausa","Nigerian Pidgin","French","Other"]
 FORMATS = {"video":"Video","audio":"Audio","text":"Text","live":"Live classes"}
 GENDERS = {"female":"Female","male":"Male","other":"Other","undisclosed":"Prefer not to say"}
-BANKS = ["Access Bank","Citibank Nigeria","Ecobank","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Keystone Bank","Kuda Bank","Moniepoint","OPay","PalmPay","Polaris Bank","Providus Bank","Stanbic IBTC","Standard Chartered","Sterling Bank","SunTrust Bank","Titan Trust Bank","Union Bank","United Bank for Africa (UBA)","Unity Bank","Wema Bank","Zenith Bank","Other bank"]
-PAY_METHODS = {"bank_transfer":"Bank transfer"}
-CURRENCIES = ["NGN","USD","GBP","EUR"]
-CONSENTS = ("terms","instructor_agreement","content_policy","revenue_share")
+CONSENTS = ("terms","instructor_agreement","content_policy")
 DOC_LIMITS = {"id_document":1,"photo":1,"cv":1,"credentials":3,"experience_proof":2}
-PAYSTACK_SECRET = os.environ.get("SOL_PAYSTACK_SECRET", "")    # sk_test_… or sk_live_…; payments are off while this is empty
-TUTOR_SHARE_PERCENT = int(os.environ.get("SOL_TUTOR_SHARE_PERCENT", "70"))   # PLACEHOLDER until the Revenue Sharing Agreement fixes the real split
-PAYOUT_PREFS = {"monthly": "Once a month", "twice_monthly": "Twice a month", "on_request": "When I request it"}
 CAPTCHA_SECONDS = 300
 MAX_BODY = 300_000
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -95,14 +85,13 @@ def init_db():
         CREATE TABLE IF NOT EXISTS instructor_profiles(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
             status TEXT NOT NULL DEFAULT 'draft', first_name TEXT NOT NULL DEFAULT '', last_name TEXT NOT NULL DEFAULT '', phone TEXT,
             title TEXT, bio TEXT, expertise TEXT, qualifications TEXT, experience_years INTEGER, experience_text TEXT,
-            bank_name TEXT, account_name TEXT, account_enc TEXT, account_last4 TEXT, payout_pref TEXT,
             agreement_version TEXT, agreed_at INTEGER, submitted_at INTEGER, decided_at INTEGER, decided_by INTEGER, decision_note TEXT,
             created INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS instructor_documents(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             kind TEXT NOT NULL, stored_name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, original_name TEXT NOT NULL, created INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS courses(id INTEGER PRIMARY KEY, instructor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             title TEXT NOT NULL, category TEXT, description TEXT, objectives TEXT NOT NULL DEFAULT '[]', duration_minutes INTEGER,
-            level TEXT, price_kobo INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', certificate INTEGER NOT NULL DEFAULT 0,
+            level TEXT, certificate INTEGER NOT NULL DEFAULT 0,
             thumb_stored TEXT, thumb_mime TEXT,
             publication_status TEXT NOT NULL DEFAULT 'draft', review_note TEXT, submitted_at INTEGER, decided_at INTEGER, decided_by INTEGER,
             created INTEGER NOT NULL, updated INTEGER NOT NULL);
@@ -125,13 +114,6 @@ def init_db():
             course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE, enrolled_at INTEGER NOT NULL, completed_at INTEGER, UNIQUE(user_id, course_id));
         CREATE TABLE IF NOT EXISTS course_reviews(id INTEGER PRIMARY KEY, course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
             user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, rating INTEGER NOT NULL, comment TEXT, created INTEGER NOT NULL, UNIQUE(course_id, user_id));
-        CREATE TABLE IF NOT EXISTS instructor_payouts(id INTEGER PRIMARY KEY, instructor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            course_id INTEGER REFERENCES courses(id) ON DELETE SET NULL, amount_kobo INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'NGN',
-            status TEXT NOT NULL DEFAULT 'pending', reference TEXT, period_start INTEGER, period_end INTEGER, created INTEGER NOT NULL, paid_at INTEGER);
-        CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, reference TEXT UNIQUE NOT NULL, user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-            course_id INTEGER REFERENCES courses(id) ON DELETE SET NULL, instructor_id INTEGER REFERENCES users(id) ON DELETE SET NULL, course_title TEXT NOT NULL,
-            amount_kobo INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'NGN', tutor_share_kobo INTEGER NOT NULL, platform_fee_kobo INTEGER NOT NULL,
-            status TEXT NOT NULL DEFAULT 'pending', created INTEGER NOT NULL, paid_at INTEGER, gateway_id TEXT);
         CREATE TABLE IF NOT EXISTS lesson_progress(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, completed_at INTEGER NOT NULL, PRIMARY KEY(user_id, lesson_id));
         CREATE TABLE IF NOT EXISTS quiz_attempts(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -144,7 +126,7 @@ def init_db():
         """)
         have = [r["name"] for r in c.execute("PRAGMA table_info(instructor_profiles)")]
         for col in ("country","state_city","dob","gender","occupation","qualification_level","institution","study_course","linkedin","website",
-                    "teaching","pay_method","pay_country","pay_currency","tax_info","consents"):
+                    "teaching","consents"):
             if col not in have: c.execute(f"ALTER TABLE instructor_profiles ADD COLUMN {col} TEXT")
         if "username" not in [r["name"] for r in c.execute("PRAGMA table_info(users)")]:
             c.execute("ALTER TABLE users ADD COLUMN username TEXT")
@@ -240,25 +222,6 @@ def hit(key):
 def clear_hits(key):
     with HIT_LOCK: HITS.pop(key, None)
 
-# ---------------- encryption for bank account numbers ----------------
-_FERNET = None
-def fernet():
-    global _FERNET
-    if _FERNET: return _FERNET
-    key = os.environ.get("SOL_DATA_KEY")
-    if not key:
-        if os.environ.get("SOL_ENV") == "production": raise RuntimeError("SOL_DATA_KEY is required in production")
-        if not KEY_FILE.exists():
-            KEY_FILE.write_bytes(Fernet.generate_key())
-            try: os.chmod(KEY_FILE, 0o600)
-            except OSError: pass
-        key = KEY_FILE.read_bytes()
-    try: _FERNET = Fernet(key)
-    except ValueError:   # not a Fernet key: treat it as a passphrase (lets a host generate a random secret for us)
-        import base64 as _b64
-        _FERNET = Fernet(_b64.urlsafe_b64encode(hashlib.sha256(key.encode() if isinstance(key, str) else key).digest()))
-    return _FERNET
-
 def user_payload(uid):
     with db() as c:
         u = c.execute("SELECT email,name,role FROM users WHERE id=?", (uid,)).fetchone()
@@ -287,7 +250,7 @@ def delete_user_files(uid):
 
 def options_payload():
     return {"countries": COUNTRIES, "expertise": EXPERTISE, "qualifications": QUALS, "levels": LEVELS, "languages": LANGS, "formats": FORMATS,
-            "genders": GENDERS, "banks": BANKS, "pay_methods": PAY_METHODS, "currencies": CURRENCIES, "payout_prefs": PAYOUT_PREFS, "consents": list(CONSENTS)}
+            "genders": GENDERS, "consents": list(CONSENTS)}
 
 def profile_view(t):
     out = {k: t[k] for k in ("first_name", "last_name", "phone", "country", "state_city", "dob", "gender", "title", "occupation", "qualification_level",
@@ -306,7 +269,6 @@ def application_gaps(uid):
     for k, label in (("id_document", "identity document"), ("photo", "profile photograph")):
         if k not in kinds: gaps.append(label)
     if not ({"credentials", "cv", "experience_proof"} & set(kinds)): gaps.append("a certificate, CV or proof of experience")
-    if not (t["bank_name"] and t["account_name"] and t["account_enc"] and t["payout_pref"] and t["pay_method"] and t["pay_country"] and t["pay_currency"]): gaps.append("payment details")
     return gaps
 
 def clean_profile(d):
@@ -448,16 +410,8 @@ def send_reset(email, name, uid):
               "If you did not ask for this, ignore this message: your password has not changed.\n")
 
 # ---------------- HTTP ----------------
-def paystack_call(method, path, body=None):
-    """One HTTPS call to the Paystack API. Tests replace this function, so no test ever reaches the network."""
-    import urllib.request
-    req = urllib.request.Request("https://api.paystack.co" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Authorization": "Bearer " + PAYSTACK_SECRET, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=15) as r: return json.loads(r.read())
-
-import courses, payments, certificates
+import courses, certificates
 COURSE_API = courses.build(sys.modules[__name__])
-PAY_API = payments.build(sys.modules[__name__])
 CERT_API = certificates.build(sys.modules[__name__])
 
 class Handler(BaseHTTPRequestHandler):
@@ -545,7 +499,7 @@ class Handler(BaseHTTPRequestHandler):
     # --- routes ---
     def do_GET(self):
         if urlparse(self.path).path == "/healthz": return self._json(200, {"ok": True})   # for the host's health check
-        if PAY_API(self, "GET") or CERT_API(self, "GET") or COURSE_API(self, "GET"): return
+        if CERT_API(self, "GET") or COURSE_API(self, "GET"): return
         path = urlparse(self.path).path
         if path == "/api/captcha":
             c = make_captcha()
@@ -569,14 +523,14 @@ class Handler(BaseHTTPRequestHandler):
             f = WELLKNOWN / path.rsplit("/", 1)[1]
             if not f.is_file(): return self._json(404, {"error": "Not found"})
             data = f.read_bytes(); self._headers(200, "application/json", len(data)); return self.wfile.write(data)
-        name = "index.html" if path in ("/", "", "/verify", "/reset", "/pay-return") else path.lstrip("/")
+        name = "index.html" if path in ("/", "", "/verify", "/reset") else path.lstrip("/")
         f = (ROOT / name)
         if "/" in name or "\\" in name or f.suffix not in TYPES or not f.is_file() or name.startswith("_"):
             return self._json(404, {"error": "Not found"})
         data = f.read_bytes(); self._headers(200, TYPES[f.suffix], len(data)); self.wfile.write(data)
 
     def do_POST(self):
-        if PAY_API(self, "POST") or CERT_API(self, "POST") or COURSE_API(self, "POST"): return
+        if CERT_API(self, "POST") or COURSE_API(self, "POST"): return
         path = urlparse(self.path).path
         if path == "/api/logout":
             tok = self._token()
@@ -588,8 +542,8 @@ class Handler(BaseHTTPRequestHandler):
         ip = self._ip()
         if path == "/api/tutor/upload": return self._tutor_upload(d)
         if path == "/api/tutor/submit": return self._tutor_submit(d)
-        m = re.match(r"^/api/admin/tutors/(\d+)/(decision|reveal)$", path)
-        if m: return (self._admin_decision if m.group(2) == "decision" else self._admin_reveal)(int(m.group(1)), d)
+        m = re.match(r"^/api/admin/tutors/(\d+)/decision$", path)
+        if m: return self._admin_decision(int(m.group(1)), d)
         if path == "/api/register": return self._register(d, ip)
         if path == "/api/verify-email": return self._verify(d)
         if path == "/api/resend-verification": return self._resend(d, ip)
@@ -599,12 +553,12 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"error": "Not found"})
 
     def do_PUT(self):
-        if PAY_API(self, "PUT") or COURSE_API(self, "PUT"): return
+        if COURSE_API(self, "PUT"): return
         path = urlparse(self.path).path
-        if path in ("/api/tutor/profile", "/api/tutor/payout"):
+        if path == "/api/tutor/profile":
             d = self._body()
             if d is None: return self._json(400, {"error": "Bad request"})
-            return self._tutor_profile(d) if path.endswith("profile") else self._tutor_payout(d)
+            return self._tutor_profile(d)
         if path != "/api/data": return self._json(404, {"error": "Not found"})
         u = self._user(); d = self._body()
         if not u: return self._json(401, {"error": "Not signed in"})
@@ -619,7 +573,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         """Account deletion (required by Apple App Store review for apps with account creation)."""
-        if PAY_API(self, "DELETE") or COURSE_API(self, "DELETE"): return
+        if COURSE_API(self, "DELETE"): return
         path = urlparse(self.path).path
         if path == "/api/tutor/file":
             d = self._body()
@@ -690,7 +644,6 @@ class Handler(BaseHTTPRequestHandler):
             files = [dict(id=r["id"], kind=r["kind"], name=r["original_name"], size=r["size"]) for r in c.execute("SELECT * FROM instructor_documents WHERE user_id=? ORDER BY id", (u["id"],))]
             t_username = c.execute("SELECT username FROM users WHERE id=?", (u["id"],)).fetchone()["username"]
         self._json(200, {"status": t["status"], "decision_note": t["decision_note"], "username": t_username, "profile": profile_view(t), "files": files,
-            "payout": {k: t[k] for k in ("bank_name", "account_name", "account_last4", "payout_pref", "pay_method", "pay_country", "pay_currency", "tax_info")},
             "gaps": application_gaps(u["id"]), "options": options_payload(), "agreement_version": AGREEMENT_VERSION})
 
     def _tutor_profile(self, d):
@@ -741,25 +694,6 @@ class Handler(BaseHTTPRequestHandler):
         except OSError: pass
         self._json(200, {"ok": True})
 
-    def _tutor_payout(self, d):
-        u = self._tutor_user()
-        if not u or not self._editable(u["id"]): return
-        bank = str(d.get("bank_name", "")).strip(); holder = str(d.get("account_name", "")).strip()
-        number = re.sub(r"[ -]", "", str(d.get("account_number", ""))); pref = d.get("payout_pref")
-        tax = str(d.get("tax_info") or "").strip()
-        if bank not in BANKS: return self._json(400, {"error": "Choose your bank from the list."})
-        if not (2 <= len(holder) <= 80): return self._json(400, {"error": "Enter the account holder's name."})
-        if not (number.isdigit() and 6 <= len(number) <= 20): return self._json(400, {"error": "Account number must be 6 to 20 digits."})
-        if pref not in PAYOUT_PREFS: return self._json(400, {"error": "Choose when you want to be paid."})
-        if d.get("pay_method") not in PAY_METHODS: return self._json(400, {"error": "Choose a payment method."})
-        if d.get("pay_country") not in COUNTRIES: return self._json(400, {"error": "Choose the country of the account."})
-        if d.get("pay_currency") not in CURRENCIES: return self._json(400, {"error": "Choose a payout currency."})
-        if len(tax) > 60: return self._json(400, {"error": "Tax information: up to 60 characters."})
-        with db() as c:
-            c.execute("UPDATE instructor_profiles SET bank_name=?,account_name=?,account_enc=?,account_last4=?,payout_pref=?,pay_method=?,pay_country=?,pay_currency=?,tax_info=? WHERE user_id=?",
-                      (bank, holder, fernet().encrypt(number.encode()).decode(), number[-4:], pref, d["pay_method"], d["pay_country"], d["pay_currency"], tax or None, u["id"]))
-        self._json(200, {"ok": True})
-
     def _tutor_submit(self, d):
         u = self._tutor_user()
         if not u or not self._editable(u["id"]): return
@@ -800,8 +734,7 @@ class Handler(BaseHTTPRequestHandler):
             t = c.execute("SELECT t.*,u.email,u.name FROM instructor_profiles t JOIN users u ON u.id=t.user_id WHERE t.user_id=?", (uid,)).fetchone()
             if not t: return self._json(404, {"error": "Not found"})
             files = [dict(id=r["id"], kind=r["kind"], name=r["original_name"], size=r["size"], mime=r["mime"]) for r in c.execute("SELECT * FROM instructor_documents WHERE user_id=? ORDER BY id", (uid,))]
-        out = {k: t[k] for k in ("user_id", "name", "email", "status", "bank_name", "account_name", "account_last4", "payout_pref", "pay_method", "pay_country",
-                                 "pay_currency", "tax_info", "agreement_version", "agreed_at", "submitted_at", "decided_at", "decision_note")}
+        out = {k: t[k] for k in ("user_id", "name", "email", "status", "agreement_version", "agreed_at", "submitted_at", "decided_at", "decision_note")}
         with db() as c: out["username"] = c.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()["username"]
         out["profile"] = profile_view(t)
         out["consents"] = json.loads(t["consents"]) if t["consents"] else {}
@@ -824,16 +757,6 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin in ALLOWED: self.send_header("Access-Control-Allow-Origin", origin); self.send_header("Vary", "Origin")
         self.end_headers(); self.wfile.write(data)
-
-    def _admin_reveal(self, uid, d):
-        a = self._admin_user()
-        if not a: return
-        with db() as c: t = c.execute("SELECT account_enc FROM instructor_profiles WHERE user_id=?", (uid,)).fetchone()
-        if not t or not t["account_enc"]: return self._json(404, {"error": "No account number on file."})
-        try: number = fernet().decrypt(t["account_enc"].encode()).decode()
-        except InvalidToken: return self._json(500, {"error": "Could not decrypt (wrong data key?)."})
-        audit(a["id"], "reveal_account_number", uid)
-        self._json(200, {"account_number": number})
 
     # allowed moves: pending -> under_review | approved | rejected;  under_review -> approved | rejected;  approved -> suspended;  suspended -> approved
     ACTIONS = {"start_review": ({"pending"}, "under_review"), "approve": ({"pending", "under_review"}, "approved"),
@@ -934,12 +857,10 @@ if __name__ == "__main__":
         with db() as c:
             cur = c.execute("UPDATE users SET role='admin' WHERE email=? AND verified=1", (sys.argv[2].strip().lower(),))
         sys.exit("Done: that account is now an administrator." if cur.rowcount else "No confirmed account with that email. Register and confirm it first.")
-    if os.environ.get("SOL_ENV") == "production" and not os.environ.get("SOL_DATA_KEY"):
-        sys.exit("Refusing to start: SOL_ENV=production needs SOL_DATA_KEY (a Fernet key) to encrypt bank details.")
     if os.environ.get("SOL_ENV") == "production" and not SMTP_HOST:
         sys.exit("Refusing to start: SOL_ENV=production needs SOL_SMTP_HOST (the dev outbox must not be used in production).")
     if os.environ.get("SOL_ENV") == "production" and not PUBLIC_URL.startswith("https://"):
-        sys.exit("Refusing to start: SOL_ENV=production needs SOL_PUBLIC_URL=https://your-domain (it goes into email and payment links).")
+        sys.exit("Refusing to start: SOL_ENV=production needs SOL_PUBLIC_URL=https://your-domain (it goes into email links).")
     if os.environ.get("SOL_ENV") == "production" and not SECURE:
         sys.exit("Refusing to start: SOL_ENV=production needs SOL_SECURE_COOKIES=1.")
     srv = make_server()

@@ -1,7 +1,6 @@
 """Certificate tests. Run: python server/test_certificates.py"""
 import base64, http.client, json, os, re, sqlite3, sys, tempfile, threading
 os.environ["SOL_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
-os.environ["SOL_DATA_KEY"] = __import__("cryptography.fernet", fromlist=["Fernet"]).Fernet.generate_key().decode()
 sys.path.insert(0, os.path.dirname(__file__))
 import server as S
 S.PRIVATE = __import__("pathlib").Path(tempfile.mkdtemp())

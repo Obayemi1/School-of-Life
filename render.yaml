@@ -6,7 +6,7 @@ services:
     name: school-of-life
     runtime: python
     plan: starter
-    buildCommand: pip install -r requirements.txt
+    buildCommand: echo "no dependencies to install"
     startCommand: python server/server.py
     healthCheckPath: /healthz
     disk:
@@ -26,8 +26,6 @@ services:
         value: "1"
       - key: SOL_DATA_DIR
         value: /var/data
-      - key: SOL_DATA_KEY          # encrypts tutors' bank account numbers. Back this value up somewhere safe: without it they cannot be read.
-        generateValue: true
       - key: SOL_PUBLIC_URL        # https://<your-service>.onrender.com, or your own domain once connected
         sync: false
       - key: SOL_SMTP_HOST         # e.g. smtp.brevo.com / smtp.resend.com / smtp.gmail.com
@@ -40,7 +38,3 @@ services:
         sync: false
       - key: SOL_MAIL_FROM         # e.g. School of Life <no-reply@yourdomain.com>
         sync: false
-      - key: SOL_PAYSTACK_SECRET   # leave empty to keep payments off; sk_test_... to test; sk_live_... for real money
-        sync: false
-      - key: SOL_TUTOR_SHARE_PERCENT
-        value: "70"

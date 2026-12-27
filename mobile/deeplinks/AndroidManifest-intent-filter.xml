@@ -5,5 +5,4 @@
     <category android:name="android.intent.category.BROWSABLE" />
     <data android:scheme="https" android:host="YOUR-DOMAIN.COM" android:pathPrefix="/verify" />
     <data android:scheme="https" android:host="YOUR-DOMAIN.COM" android:pathPrefix="/reset" />
-    <data android:scheme="https" android:host="YOUR-DOMAIN.COM" android:pathPrefix="/pay-return" />
 </intent-filter>

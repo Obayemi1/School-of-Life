@@ -165,8 +165,5 @@ S.PROXY_HOPS = 0; check("no proxy configured: forwarded header is ignored", Fake
 S.PROXY_HOPS = 1; check("one proxy: the last entry (added by our proxy) is used, forged earlier ones are not", Fake("6.6.6.6, 203.0.113.7")._ip() == "203.0.113.7")
 check("proxy configured but header missing falls back safely", Fake("")._ip() == "10.0.0.9")
 S.PROXY_HOPS = 0
-import importlib; os.environ["SOL_DATA_KEY"] = "any long random passphrase from a host"; S._FERNET = None
-tok = S.fernet().encrypt(b"0123456789"); S._FERNET = None
-check("a passphrase works as the data key and is stable across restarts", S.fernet().decrypt(tok) == b"0123456789")
 
 print(f"\n{len(fails)} failure(s)"); sys.exit(1 if fails else 0)

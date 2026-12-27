@@ -24,9 +24,8 @@ why `render.yaml` uses the Starter plan, about US$7/month plus US$0.25/GB for th
 2. Fill in the values it asks for:
    - `SOL_PUBLIC_URL` — `https://school-of-life.onrender.com` (use the address Render shows for the service; change it later if you add your own domain)
    - `SOL_SMTP_HOST`, `SOL_SMTP_USER`, `SOL_SMTP_PASS`, `SOL_MAIL_FROM`
-   - `SOL_PAYSTACK_SECRET` — leave blank for now, or use an `sk_test_` key
 3. Apply. The first build takes a couple of minutes. Open the URL: you should see the site, and `/healthz` should say `{"ok": true}`.
-4. **Copy `SOL_DATA_KEY`** (Environment tab) into your password manager. If it is lost, tutors' stored bank numbers can never be decrypted.
+4. Nothing else to configure: there are no payment keys or encryption keys in this version.
 
 ## First administrator
 Register normally on the live site and confirm the email, then in the Render service **Shell** tab run:
@@ -34,9 +33,8 @@ Register normally on the live site and confirm the email, then in the Render ser
 python server/server.py make-admin you@example.com
 ```
 
-## Paystack
-- In the Paystack dashboard set the webhook URL to `https://YOUR-URL/api/paystack/webhook`.
-- Use a `sk_test_` key and test cards until a full purchase works end to end, then switch to `sk_live_`.
+## Payments
+There are none in this version: every course is free. (The Paystack code is in the git history, commit `93e64f7`, if you want it back.)
 
 ## Things to know
 - **One instance only.** SQLite lives on one disk; do not scale to several instances. Deploys cause a short restart.
@@ -44,4 +42,4 @@ python server/server.py make-admin you@example.com
 - **Rate limits/captcha** are kept in memory, so they reset on restart. That is fine for one instance.
 - `SOL_PROXY_HOPS=1` tells the server to trust one proxy for the visitor's address. If the sign-in rate limit seems to treat everyone as one person (or nobody as limited), check this value.
 - **Mobile apps** must be built against your https address: `SOL_API_BASE=https://YOUR-URL python mobile/scripts/build_web.py`, and the domain must be added to the app-link files in `mobile/deeplinks/`.
-- Still drafts: the four tutor agreements and the 70% revenue split. Get them reviewed before you take real money.
+- The three tutor agreements are drafts. Get them reviewed by a lawyer before you accept tutors.

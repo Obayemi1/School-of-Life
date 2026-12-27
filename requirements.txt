@@ -1,1 +1,1 @@
-cryptography>=43
+# No third-party packages: the server uses only the Python standard library.

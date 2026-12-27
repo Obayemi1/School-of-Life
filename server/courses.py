@@ -10,7 +10,7 @@ MAX_RESOURCE = 6_000_000          # decoded bytes of one learning resource
 MAX_RESOURCE_BODY = 8_500_000     # its base64 JSON body
 COURSE_STATUSES = ("draft", "in_review", "approved", "rejected")
 LESSON_KINDS = ("video", "text")
-SPLIT = re.compile(r"^/api/(instructor|catalog|admin/courses)(/.*)?$")
+SPLIT = re.compile(r"^/api/(instructor|catalog|my/courses|admin/courses)(/.*)?$")
 
 
 def build(S):
@@ -120,7 +120,7 @@ def build(S):
     # ---------------- serialising ----------------
     def course_view(c, full=False, answers=False):
         out = {"id": c["id"], "title": c["title"], "category": c["category"], "description": c["description"], "objectives": json.loads(c["objectives"] or "[]"),
-               "duration_minutes": c["duration_minutes"], "level": c["level"], "price_kobo": c["price_kobo"], "currency": c["currency"], "certificate": bool(c["certificate"]),
+               "duration_minutes": c["duration_minutes"], "level": c["level"], "certificate": bool(c["certificate"]),
                "has_thumb": bool(c["thumb_stored"]), "status": c["publication_status"], "review_note": c["review_note"], "updated": c["updated"]}
         if not full: return out
         with db() as k:
@@ -161,8 +161,6 @@ def build(S):
         return g
 
     # ---------------- instructor: courses ----------------
-    PAY_BAL = lambda uid: S.PAY_API.balance(uid)
-
     def i_summary(h):
         u = instructor(h)
         if not u: return
@@ -170,16 +168,12 @@ def build(S):
             by = {r["publication_status"]: r["n"] for r in c.execute("SELECT publication_status,COUNT(*) n FROM courses WHERE instructor_id=? GROUP BY 1", (u["id"],))}
             enr = c.execute("SELECT COUNT(*) n FROM enrollments e JOIN courses k ON k.id=e.course_id WHERE k.instructor_id=?", (u["id"],)).fetchone()["n"]
             rev = c.execute("SELECT AVG(rating) a, COUNT(*) n FROM course_reviews r JOIN courses k ON k.id=r.course_id WHERE k.instructor_id=?", (u["id"],)).fetchone()
-            sales = [dict(r) for r in c.execute("SELECT o.course_title,o.amount_kobo,o.tutor_share_kobo,o.paid_at,x.name buyer FROM orders o LEFT JOIN users x ON x.id=o.user_id WHERE o.instructor_id=? AND o.status='paid' ORDER BY o.paid_at DESC LIMIT 100", (u["id"],))]
-            payouts = [dict(r) for r in c.execute("SELECT amount_kobo,reference,paid_at FROM instructor_payouts WHERE instructor_id=? AND status='paid' ORDER BY id DESC LIMIT 50", (u["id"],))]
             prof = c.execute("SELECT * FROM instructor_profiles WHERE user_id=?", (u["id"],)).fetchone()
             per = [dict(id=r["id"], title=r["title"], status=r["publication_status"], enrollments=r["n"], rating=r["a"], reviews=r["rn"]) for r in c.execute(
                 "SELECT k.id,k.title,k.publication_status,(SELECT COUNT(*) FROM enrollments WHERE course_id=k.id) n,"
                 "(SELECT AVG(rating) FROM course_reviews WHERE course_id=k.id) a,(SELECT COUNT(*) FROM course_reviews WHERE course_id=k.id) rn "
                 "FROM courses k WHERE k.instructor_id=? ORDER BY k.id", (u["id"],))]
         h._json(200, {"courses_by_status": by, "enrollments": enr, "rating": rev["a"], "reviews": rev["n"], "per_course": per,
-                      "earnings": {"payments_enabled": bool(S.PAYSTACK_SECRET), **PAY_BAL(u["id"]), "currency": prof["pay_currency"] or "NGN", "share_percent": S.TUTOR_SHARE_PERCENT,
-                                   "payout_pref": prof["payout_pref"], "account_last4": prof["account_last4"], "bank_name": prof["bank_name"], "sales": sales, "payouts": payouts},
                       "settings": {"name": u["name"], "email": u["email"], "username": None, "title": prof["title"], "country": prof["country"]}})
 
     def i_students(h):
@@ -227,14 +221,11 @@ def build(S):
             if not isinstance(obj, list) or len(obj) > 10 or any(not isinstance(x, str) or not 3 <= len(x.strip()) <= 200 for x in obj): raise ValueError("Objectives: up to 10, each 3 to 200 characters.")
             dur = d.get("duration_minutes"); dur = int(dur) if dur not in (None, "") else None
             if dur is not None and not 1 <= dur <= 6000: raise ValueError("Duration: 1 to 6000 minutes.")
-            price = d.get("price_naira", 0); price = int(round(float(price or 0) * 100))
-            if not 0 <= price <= 100_000_000_00: raise ValueError("Price must be 0 (free) or a positive amount.")
-            if price and price < 50_000: raise ValueError("A paid course must cost at least ₦500.")
         except (ValueError, TypeError) as e:
-            return h._json(400, {"error": str(e) if isinstance(e, ValueError) else "Check the duration and price are numbers."})
+            return h._json(400, {"error": str(e) if isinstance(e, ValueError) else "Check the duration is a number."})
         with db() as k:
-            k.execute("UPDATE courses SET title=?,description=?,category=?,level=?,objectives=?,duration_minutes=?,price_kobo=?,certificate=?,updated=? WHERE id=?",
-                      (title, desc, cat, level, json.dumps([x.strip() for x in obj]), dur, price, 1 if d.get("certificate") else 0, now(), cid))
+            k.execute("UPDATE courses SET title=?,description=?,category=?,level=?,objectives=?,duration_minutes=?,certificate=?,updated=? WHERE id=?",
+                      (title, desc, cat, level, json.dumps([x.strip() for x in obj]), dur, 1 if d.get("certificate") else 0, now(), cid))
         h._json(200, {"ok": True})
 
     def collect_files(cid):
@@ -524,6 +515,15 @@ def build(S):
             rv = k.execute("SELECT AVG(rating) a,COUNT(*) n FROM course_reviews WHERE course_id=?", (cid,)).fetchone(); v["rating"] = rv["a"]; v["reviews"] = rv["n"]
         h._json(200, {"course": v})
 
+    def p_mine(h):
+        u = signed_in(h)
+        if not u: return
+        with db() as c:
+            rows = [dict(r) for r in c.execute("SELECT k.id,k.title,k.category,(k.thumb_stored IS NOT NULL) has_thumb,x.name tutor FROM enrollments e JOIN courses k ON k.id=e.course_id "
+                                               "JOIN users x ON x.id=k.instructor_id WHERE e.user_id=? AND k.publication_status='approved' ORDER BY e.enrolled_at DESC", (u["id"],))]
+        for r in rows: r["has_thumb"] = bool(r["has_thumb"])
+        h._json(200, {"courses": rows})
+
     def p_thumb(h, cid):
         u = h._user()
         with db() as c: r = c.execute("SELECT * FROM courses WHERE id=?", (cid,)).fetchone()
@@ -549,7 +549,6 @@ def build(S):
         c = live_course(cid)
         if not c: return h._json(404, {"error": "Course not found."})
         if u["role"] != "student": return h._json(403, {"error": "Only learner accounts can enrol."})
-        if c["price_kobo"] > 0: return h._json(402, {"error": "This is a paid course. Use the Buy button on the course page."})
         with db() as k: k.execute("INSERT OR IGNORE INTO enrollments(user_id,course_id,enrolled_at) VALUES(?,?,?)", (u["id"], cid, now()))
         h._json(200, {"ok": True})
 
@@ -592,7 +591,7 @@ def build(S):
         "GET": [(R(r"/api/instructor/summary"), lambda h, m, d: i_summary(h)), (R(r"/api/instructor/students"), lambda h, m, d: i_students(h)),
                 (R(r"/api/instructor/courses"), lambda h, m, d: i_list(h)), (R(r"/api/instructor/courses/(\d+)"), lambda h, m, d: i_get(h, int(m[1]))),
                 (R(r"/api/admin/courses"), lambda h, m, d: a_list(h, urlparse(h.path).query)), (R(r"/api/admin/courses/(\d+)"), lambda h, m, d: a_detail(h, int(m[1]))),
-                (R(r"/api/catalog"), lambda h, m, d: p_list(h)), (R(r"/api/catalog/(\d+)"), lambda h, m, d: p_get(h, int(m[1]))),
+                (R(r"/api/my/courses"), lambda h, m, d: p_mine(h)), (R(r"/api/catalog"), lambda h, m, d: p_list(h)), (R(r"/api/catalog/(\d+)"), lambda h, m, d: p_get(h, int(m[1]))),
                 (R(r"/api/catalog/(\d+)/thumb"), lambda h, m, d: p_thumb(h, int(m[1]))), (R(r"/api/catalog/(\d+)/resource/(\d+)"), lambda h, m, d: p_resource(h, int(m[1]), int(m[2])))],
         "POST": [(R(r"/api/instructor/courses"), lambda h, m, d: i_create(h, d)), (R(r"/api/instructor/courses/(\d+)/thumbnail"), lambda h, m, d: i_thumb(h, int(m[1]), d)),
                  (R(r"/api/instructor/courses/(\d+)/sections"), lambda h, m, d: i_section_add(h, int(m[1]), d)), (R(r"/api/instructor/sections/(\d+)/lessons"), lambda h, m, d: i_lesson_add(h, int(m[1]), d)),

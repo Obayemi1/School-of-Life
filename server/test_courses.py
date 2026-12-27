@@ -1,7 +1,6 @@
 """Course creation, review, catalogue and learner access tests. Run: python server/test_courses.py"""
 import base64, http.client, json, os, re, sqlite3, sys, tempfile, threading
 os.environ["SOL_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
-os.environ["SOL_DATA_KEY"] = __import__("cryptography.fernet", fromlist=["Fernet"]).Fernet.generate_key().decode()
 sys.path.insert(0, os.path.dirname(__file__))
 import server as S
 S.PRIVATE = __import__("pathlib").Path(tempfile.mkdtemp())
@@ -51,7 +50,6 @@ ck_p, _ = signup("pending@example.com", "instructor", **{**TUTOR, "username": "p
 ck_l, _ = signup("learner@example.com"); ck_l2, _ = signup("learner2@example.com"); ck_a, _ = signup("admin@example.com")
 sql("update users set role='admin' where email='admin@example.com'")
 sql("update instructor_profiles set status='approved' where user_id=(select id from users where email='tutor@example.com')")
-sql("update instructor_profiles set pay_currency='NGN',payout_pref='monthly',account_last4='6789',bank_name='Zenith Bank' where status='approved'")
 
 # --- access control ---
 check("signed-out cannot list courses", call("GET", "/api/instructor/courses")[0] == 401)
@@ -69,8 +67,7 @@ check("a different approved tutor gets 404 for it", call("GET", f"/api/instructo
 
 # --- details ---
 good = dict(title="Talking Through Conflict", description="x" * 80, category="Relationships & Social", level="beginner", objectives=["Listen first", "Name the issue"], duration_minutes=90, price_naira=0, certificate=True)
-for label, bad in (("bad category", {"category": "Hacking"}), ("bad level", {"level": "guru"}), ("too many objectives", {"objectives": ["abc"] * 11}), ("negative price", {"price_naira": -5}),
-                   ("price under N500", {"price_naira": 100}), ("bad duration", {"duration_minutes": 0})):
+for label, bad in (("bad category", {"category": "Hacking"}), ("bad level", {"level": "guru"}), ("too many objectives", {"objectives": ["abc"] * 11}),                    ("bad duration", {"duration_minutes": 0})):
     check(label + " rejected", call("PUT", f"/api/instructor/courses/{cid}", {**good, **bad}, ck_t)[0] == 400)
 check("details saved", call("PUT", f"/api/instructor/courses/{cid}", good, ck_t)[0] == 200)
 check("cannot submit an empty course", call("POST", f"/api/instructor/courses/{cid}/submit", {}, ck_t)[0] == 400)
@@ -164,16 +161,9 @@ check("bad rating rejected", call("POST", f"/api/catalog/{cid}/review", {"rating
 check("review saved and updatable", call("POST", f"/api/catalog/{cid}/review", {"rating": 5, "comment": "Clear and practical."}, ck_l)[0] == 200 and call("POST", f"/api/catalog/{cid}/review", {"rating": 4}, ck_l)[0] == 200)
 check("rating shown on the course", call("GET", f"/api/catalog/{cid}")[1]["course"]["rating"] == 4 and call("GET", f"/api/catalog/{cid}")[1]["course"]["reviews"] == 1)
 
-# --- paid course ---
-st, j, _ = call("POST", "/api/instructor/courses", {"title": "A paid course"}, ck_t2); pid = j["id"]
-check("paid course price saved", call("PUT", f"/api/instructor/courses/{pid}", {**good, "title": "A paid course", "price_naira": 5000}, ck_t2)[0] == 200)
-sql("update courses set publication_status='approved' where id=?", pid)
-check("paid courses cannot be bought yet", call("POST", f"/api/catalog/{pid}/enroll", {}, ck_l2)[0] == 402)
-
 # --- dashboard ---
 sm = call("GET", "/api/instructor/summary", None, ck_t)[1]
 check("dashboard summary counts", sm["enrollments"] == 1 and sm["courses_by_status"] == {"approved": 1} and sm["rating"] == 4 and sm["per_course"][0]["enrollments"] == 1)
-check("earnings honest: payments off", sm["earnings"]["payments_enabled"] is False and sm["earnings"]["earned_kobo"] == 0)
 stu = call("GET", "/api/instructor/students", None, ck_t)[1]["students"]
 check("students list shows names, never emails", len(stu) == 1 and stu[0]["name"] == "Sam Learner" and "email" not in stu[0] and "learner@example.com" not in json.dumps(stu))
 

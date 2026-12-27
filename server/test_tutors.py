@@ -1,7 +1,6 @@
 """Tutor registration + admin approval tests. Run: python server/test_tutors.py"""
 import base64, http.client, json, os, re, sqlite3, sys, tempfile, threading
 os.environ["SOL_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
-os.environ["SOL_DATA_KEY"] = __import__("cryptography.fernet", fromlist=["Fernet"]).Fernet.generate_key().decode()
 sys.path.insert(0, os.path.dirname(__file__))
 import server as S
 S.PRIVATE = __import__("pathlib").Path(tempfile.mkdtemp())
@@ -33,7 +32,7 @@ def signup(email, role="student", pw="correct-horse-9", **extra):
     st, j, _ = call("POST", "/api/register", capd(body)); assert st == 201, (st, j)
     st, j, r = call("POST", "/api/verify-email", {"token": link(email, "verify")}); assert st == 200
     return r.getheader("Set-Cookie").split(";")[0], j
-ALL = {k: True for k in ("terms", "instructor_agreement", "content_policy", "revenue_share")}
+ALL = {k: True for k in ("terms", "instructor_agreement", "content_policy")}
 TUTOR = dict(first_name="Ngozi", last_name="Okafor", phone="+234 801 234 5678", username="ngozi.okafor")
 
 # --- registration roles ---
@@ -55,7 +54,7 @@ check("learner cannot open admin area", call("GET", "/api/admin/tutors", cookie=
 # --- cannot submit incomplete ---
 st, j, _ = call("POST", "/api/tutor/submit", {"consents": ALL}, ck_t)
 check("incomplete application cannot be submitted", st == 400 and "professional profile" in j["error"])
-check("agreement required", call("POST", "/api/tutor/submit", {"consents": {**ALL, "revenue_share": False}}, ck_t)[0] == 400)
+check("agreement required", call("POST", "/api/tutor/submit", {"consents": {**ALL, "content_policy": False}}, ck_t)[0] == 400)
 
 # --- step 2 profile ---
 prof = dict(country="Nigeria", state_city="Lagos", dob="1985-04-12", gender="female", title="Senior Communication Coach", occupation="Counsellor", expertise=["Relationships & Social"],
@@ -91,17 +90,9 @@ stored = os.listdir(S.PRIVATE)
 check("files are stored with random names, not originals", all(re.fullmatch(r"[0-9a-f]{48}", n) for n in stored))
 st, j, _ = call("GET", "/me.png"); check("uploaded files are not served statically", st == 404)
 
-# --- step 4 payout (encrypted) ---
-bank = dict(pay_method="bank_transfer", pay_country="Nigeria", pay_currency="NGN", tax_info="", bank_name="Zenith Bank", account_name="Ngozi Okafor", account_number="0123456789", payout_pref="monthly")
-check("bad account number rejected", call("PUT", "/api/tutor/payout", {**bank, "account_number": "12ab"}, ck_t)[0] == 400)
-check("bad payout preference rejected", call("PUT", "/api/tutor/payout", {**bank, "payout_pref": "daily"}, ck_t)[0] == 400)
-check("payout saved", call("PUT", "/api/tutor/payout", bank, ck_t)[0] == 200)
-raw = sqlite3.connect(DB).execute("select account_enc, account_last4 from instructor_profiles").fetchone()
-check("account number encrypted at rest", "0123456789" not in raw[0] and raw[1] == "6789")
+# --- step 4 submit (no payment details are collected) ---
 st, j, _ = call("GET", "/api/tutor/application", cookie=ck_t)
-check("API never returns the full account number", "0123456789" not in json.dumps(j) and j["payout"]["account_last4"] == "6789" and j["gaps"] == [])
-
-# --- step 5 submit ---
+check("no payment fields in the application and nothing missing", "payout" not in j and j["gaps"] == [])
 st, j, _ = call("POST", "/api/tutor/submit", {"consents": ALL}, ck_t)
 check("submitted -> pending", st == 200 and j["status"] == "pending")
 check("received email sent", any(m[0] == "tutor@example.com" and "received" in m[1] for m in MAIL))
@@ -114,16 +105,12 @@ tid = sqlite3.connect(DB).execute("select id from users where email='tutor@examp
 st, j, _ = call("GET", "/api/admin/tutors?status=pending", cookie=cka)
 check("admin sees pending list", st == 200 and [t["email"] for t in j["tutors"]] == ["tutor@example.com"])
 st, d, _ = call("GET", f"/api/admin/tutors/{tid}", cookie=cka)
-check("admin detail has documents, no full account number", st == 200 and len(d["files"]) >= 3 and "0123456789" not in json.dumps(d) and d["profile"]["phone"] == "+2348012345678" and d["username"] == "ngozi.okafor" and d["consents"]["revenue_share"])
+check("admin detail has documents, no full account number", st == 200 and len(d["files"]) >= 3 and d["profile"]["phone"] == "+2348012345678" and d["username"] == "ngozi.okafor" and d["consents"]["content_policy"] and "revenue_share" not in d["consents"])
 fid = d["files"][0]["id"]
 st, data, r = call("GET", f"/api/admin/file?id={fid}", cookie=cka, raw=True)
 check("admin downloads a document as attachment", st == 200 and "attachment" in r.getheader("Content-Disposition") and r.getheader("X-Content-Type-Options") == "nosniff")
 check("tutor cannot download documents via admin route", call("GET", f"/api/admin/file?id={fid}", cookie=ck_t, raw=True)[0] == 403)
 check("learner cannot download documents", call("GET", f"/api/admin/file?id={fid}", cookie=ck_s, raw=True)[0] == 403)
-st, j, _ = call("POST", f"/api/admin/tutors/{tid}/reveal", {}, cka)
-check("admin can reveal account number (audited)", j.get("account_number") == "0123456789"
-      and sqlite3.connect(DB).execute("select count(*) from audit where action='reveal_account_number'").fetchone()[0] == 1)
-
 dec = lambda action, note="": call("POST", f"/api/admin/tutors/{tid}/decision", {"decision": action, "note": note}, cka)
 check("cannot suspend a pending application", dec("suspend", "long enough note here")[0] == 409)
 check("cannot reinstate a non-suspended one", dec("reinstate")[0] == 409)

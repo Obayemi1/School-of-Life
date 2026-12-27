@@ -538,9 +538,8 @@ function mine() {
     `<div class="empty"><h3>You haven’t enrolled in anything yet</h3><p>Pick a course and start today.</p><a class="btn" href="#/courses">Explore courses</a></div>`}`;
   const si = $('#si'); if (si) si.onclick = () => requireUser(mine);
   if (S.user && S.role === 'student') api('GET', '/api/my/courses').then(r => {
-    if (!r.ok || (!r.data.courses.length && !r.data.orders.length)) return;
-    app.insertAdjacentHTML('beforeend', `${r.data.courses.length ? `<h2 style="margin-top:32px">Tutor courses</h2><div class="grid">${r.data.courses.map(c => `<a class="card" href="#/tc/${c.id}">${c.has_thumb ? thumbImg(c.id, 'cardthumb') : '<div class="thumb">☀</div>'}<div class="card-b"><span class="tag">${esc(c.category || '')}</span><h3>${esc(c.title)}</h3><div class="by">${esc(c.tutor)}</div></div></a>`).join('')}</div>` : ''}
-      ${r.data.orders.length ? `<h2 style="margin-top:32px">Purchases</h2><table class="tbl"><thead><tr><th>Date</th><th>Course</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody>${r.data.orders.map(o => `<tr><td>${when(o.paid_at || o.created)}</td><td>${esc(o.course_title)}</td><td>${naira(o.amount_kobo)}</td><td>${esc(o.status)}</td><td>${esc(o.reference)}</td></tr>`).join('')}</tbody></table>` : ''}`);
+    if (!r.ok || !r.data.courses.length) return;
+    app.insertAdjacentHTML('beforeend', `${r.data.courses.length ? `<h2 style="margin-top:32px">Tutor courses</h2><div class="grid">${r.data.courses.map(c => `<a class="card" href="#/tc/${c.id}">${c.has_thumb ? thumbImg(c.id, 'cardthumb') : '<div class="thumb">☀</div>'}<div class="card-b"><span class="tag">${esc(c.category || '')}</span><h3>${esc(c.title)}</h3><div class="by">${esc(c.tutor)}</div></div></a>`).join('')}</div>` : ''}`);
     loadThumbs();
   });
   if (S.user && S.role === 'student') api('GET', '/api/my/certificates').then(r => {
@@ -692,13 +691,12 @@ const AGREEMENTS = {
   terms: ['Terms and Conditions', 'The rules for using School of Life: honest information, respectful behaviour, and no sharing of other people’s private details.'],
   instructor_agreement: ['Instructor Agreement', 'You confirm the information and documents you give us are true, that you own or may share the content you publish, and that School of Life may suspend your tutor access if you break these rules.'],
   content_policy: ['Course Content Policy', 'Courses must be original or properly licensed, must not harm or mislead learners, and must not give medical, legal or financial promises you cannot support.'],
-  revenue_share: ['Revenue Sharing Agreement', 'How earnings from paid courses are split between you and School of Life, and when you are paid. The exact percentages are still to be set by the School of Life team.']
 };
 
 function teachJoin() {
   app.innerHTML = `<section class="wiz"><h1>Become a tutor</h1>
     ${stepper(1)}
-    <p class="muted">Step 1 of 5: create your account. Next you will confirm your email, then add your profile, documents and payment details. An administrator reviews everything before you can publish.</p>
+    <p class="muted">Step 1 of 4: create your account. Next you will confirm your email, then add your profile and documents. An administrator reviews everything before you can publish.</p>
     <form id="tf" class="card-form" novalidate>
       <div class="two">${fld('t_first', 'First name', inp('t_first', '', 'maxlength="40" autocomplete="given-name"'))}${fld('t_last', 'Last name', inp('t_last', '', 'maxlength="40" autocomplete="family-name"'))}</div>
       ${fld('t_user', 'Username', inp('t_user', '', 'maxlength="30" autocomplete="username" autocapitalize="none"'), '3 to 30 letters, numbers, dots or underscores')}
@@ -727,7 +725,7 @@ function teachJoin() {
 }
 
 function stepper(n) {
-  const L = ['Account', 'Profile', 'Documents', 'Payment', 'Review & submit'];
+  const L = ['Account', 'Profile', 'Documents', 'Review & submit'];
   return `<ol class="steps">${L.map((l, i) => `<li class="${i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''}"><span>${i + 1 < n ? '✓' : i + 1}</span>${l}</li>`).join('')}</ol>`;
 }
 
@@ -757,10 +755,10 @@ function statusPanel() {
 
 function wizard() {
   const a = TW.a;
-  if (TW.step < 2 || TW.step > 5) TW.step = 2;
+  if (TW.step < 2 || TW.step > 4) TW.step = 2;
   const banner = a.status === 'rejected' ? `<div class="status s-rejected"><span class="pill">Not approved yet</span><p><b>Reviewer’s note:</b> ${esc(a.decision_note || '')}</p><p>Fix what the note mentions, then submit again on the last step.</p></div>` : '';
   app.innerHTML = `<section class="wiz"><h1>Tutor application</h1>${stepper(TW.step)}${banner}<div id="stepBody"></div></section>`;
-  [null, null, stepProfile, stepDocs, stepPay, stepReview][TW.step]();
+  [null, null, stepProfile, stepDocs, stepReview][TW.step]();
 }
 const goStep = n => { TW.step = n; wizard(); window.scrollTo(0, 0); };
 
@@ -834,26 +832,6 @@ function stepDocs() {
   document.querySelectorAll('.rm').forEach(b => b.onclick = async () => { const r = await api('DELETE', '/api/tutor/file', { id: +b.dataset.id }); if (!r.ok) { $('#dErr').textContent = r.data.error || 'Could not remove.'; return; } await refreshApp(); stepDocs(); });
 }
 
-function stepPay() {
-  const a = TW.a, p = a.payout, o = a.options;
-  $('#stepBody').innerHTML = `<form id="payf" class="card-form" novalidate><h2>Payment details</h2>
-    <p class="muted">So we can pay you when your courses earn money. Your account number is encrypted, never shown on your public profile, and only an administrator can reveal it (each reveal is logged).</p>
-    <div class="two">${fld('y_method', 'Payment method', sel('y_method', o.pay_methods, p.pay_method))}${fld('y_country', 'Country of the account', sel('y_country', o.countries, p.pay_country))}</div>
-    <div class="two">${fld('y_bank', 'Bank name', sel('y_bank', o.banks, p.bank_name))}${fld('y_cur', 'Preferred payout currency', sel('y_cur', o.currencies, p.pay_currency))}</div>
-    ${fld('y_name', 'Account holder’s name', inp('y_name', p.account_name, 'maxlength="80" autocomplete="off"'))}
-    ${fld('y_num', 'Bank account number', inp('y_num', '', 'inputmode="numeric" maxlength="24" autocomplete="off"'), p.account_last4 ? `On file: ending ${esc(p.account_last4)}. Enter the number again to save changes.` : '6 to 20 digits')}
-    <div class="two">${fld('y_pref', 'When should we pay you?', sel('y_pref', o.payout_prefs, p.payout_pref))}${fld('y_tax', 'Tax information (optional)', inp('y_tax', p.tax_info, 'maxlength="60"'), 'For example a tax ID number, if you have one')}</div>
-    <div id="yErr" class="err" role="alert"></div>
-    <div class="row"><button type="button" class="btn alt" id="back">Back</button><button class="btn" type="submit">Save and continue</button></div></form>`;
-  $('#back').onclick = () => goStep(3);
-  $('#payf').onsubmit = async e => {
-    e.preventDefault();
-    const r = await api('PUT', '/api/tutor/payout', { pay_method: val('y_method'), pay_country: val('y_country'), bank_name: val('y_bank'), pay_currency: val('y_cur'), account_name: val('y_name'), account_number: val('y_num'), payout_pref: val('y_pref'), tax_info: val('y_tax') });
-    if (!r.ok) { $('#yErr').textContent = r.data.error || 'Could not save.'; return; }
-    await refreshApp(); goStep(5);
-  };
-}
-
 function stepReview() {
   const a = TW.a, gaps = a.gaps;
   $('#stepBody').innerHTML = `<form id="rvf" class="card-form" novalidate><h2>Review and submit</h2>
@@ -862,7 +840,7 @@ function stepReview() {
     ${a.options.consents.map(k => `<div class="agree"><label><input type="checkbox" data-c="${k}"> I accept the <b>${AGREEMENTS[k][0]}</b></label><details><summary>Read it</summary><p>${AGREEMENTS[k][1]}</p></details></div>`).join('')}
     <div id="rErr" class="err" role="alert"></div>
     <div class="row"><button type="button" class="btn alt" id="back">Back</button><button class="btn" type="submit"${gaps.length ? ' disabled' : ''}>Submit application</button></div></form>`;
-  $('#back').onclick = () => goStep(4);
+  $('#back').onclick = () => goStep(3);
   $('#rvf').onsubmit = async e => {
     e.preventDefault();
     const consents = {}; document.querySelectorAll('[data-c]').forEach(c => consents[c.dataset.c] = c.checked);
@@ -879,7 +857,7 @@ async function adminPage(id) {
   if (S.role !== 'admin') { app.innerHTML = '<div class="empty"><h2>Administrators only</h2><p>This page is not available for your account.</p></div>'; return; }
   if (id) return adminDetail(+id);
   const tab = ADMIN_TABS.includes(adminPage.tab) ? adminPage.tab : 'pending';
-  app.innerHTML = `<section class="wiz wide"><h1>Tutor applications</h1><p><b>Tutor applications</b> · <a href="#/admin/courses">Courses</a> · <a href="#/admin/payouts">Payouts</a> · <a href="#/admin/certs">Certificates</a></p><div class="tabs2 admintabs">${ADMIN_TABS.map(t => `<button type="button" data-t="${t}" class="${t === tab ? 'on' : ''}">${STATUS_LABEL[t]}</button>`).join('')}</div><div id="adList"><p class="muted">Loading…</p></div></section>`;
+  app.innerHTML = `<section class="wiz wide"><h1>Tutor applications</h1><p><b>Tutor applications</b> · <a href="#/admin/courses">Courses</a> · <a href="#/admin/certs">Certificates</a></p><div class="tabs2 admintabs">${ADMIN_TABS.map(t => `<button type="button" data-t="${t}" class="${t === tab ? 'on' : ''}">${STATUS_LABEL[t]}</button>`).join('')}</div><div id="adList"><p class="muted">Loading…</p></div></section>`;
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { adminPage.tab = b.dataset.t; adminPage(); });
   const r = await api('GET', '/api/admin/tutors?status=' + tab);
   if (!r.ok) { $('#adList').innerHTML = `<p class="err">${esc(r.data.error || 'Could not load.')}</p>`; return; }
@@ -913,14 +891,11 @@ async function adminDetail(uid) {
       <h2>Teaching</h2><table class="tbl kv">${row('Subjects', list(t.subjects))}${row('Course title', t.course_title)}${row('Description', t.course_description)}${row('Objectives', t.course_objectives)}${row('Audience', t.audience)}${row('Level', t.skill_level)}${row('Language', t.language)}${row('Methodology', t.methodology)}${row('Formats', list(t.formats))}${row('Sample video', t.sample_video_url)}</table>
     </div><div>
       <h2>Documents</h2>${d.files.length ? `<ul class="docs">${d.files.map(f => `<li><b>${esc(f.kind.replace('_', ' '))}</b>: ${esc(f.name)} <button class="btn sm alt dl" data-id="${f.id}" data-name="${esc(f.name)}">Download</button></li>`).join('')}</ul><p class="muted">Documents download to your device; they are never displayed in the page. Each download is logged.</p>` : '<p class="muted">None uploaded.</p>'}
-      <h2>Payment</h2><table class="tbl kv">${row('Method', d.pay_method)}${row('Bank', d.bank_name)}${row('Account holder', d.account_name)}${row('Account number', d.account_last4 ? '•••• ' + d.account_last4 : '')}${row('Country', d.pay_country)}${row('Currency', d.pay_currency)}${row('Payout', d.payout_pref)}${row('Tax information', d.tax_info)}</table>
-      ${d.account_last4 ? '<button class="btn sm alt" id="reveal">Reveal full account number (logged)</button> <span id="revOut"></span>' : ''}
       <h2>Agreements</h2><p>${Object.keys(d.consents).length ? Object.keys(d.consents).map(esc).join(', ') + ` accepted ${when(d.agreed_at)} (version ${esc(d.agreement_version)})` : 'Not yet accepted.'}</p>
       <h2>Decision</h2>${d.decision_note ? `<p><b>Last note:</b> ${esc(d.decision_note)}</p>` : ''}
       ${acts.length ? `<label class="fld" for="note"><span>Note to the tutor (required to reject or suspend)</span><textarea id="note" rows="3" maxlength="1000"></textarea></label><div id="dcErr" class="err" role="alert"></div><div class="row">${acts.map(x => `<button class="btn ${x === 'reject' || x === 'suspend' ? 'danger' : ''}" data-a="${x}">${lbl[x]}</button>`).join('')}</div>` : '<p class="muted">No actions available in this status.</p>'}
     </div></div></section>`;
   document.querySelectorAll('.dl').forEach(b => b.onclick = () => adminDownload(b.dataset.id, b.dataset.name));
-  const rv = $('#reveal'); if (rv) rv.onclick = async () => { const x = await api('POST', `/api/admin/tutors/${uid}/reveal`, {}); $('#revOut').textContent = x.ok ? x.data.account_number : (x.data.error || 'Failed'); rv.disabled = true; };
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const x = await api('POST', `/api/admin/tutors/${uid}/decision`, { decision: b.dataset.a, note: $('#note').value.trim() });
     if (!x.ok) { $('#dcErr').textContent = x.data.error || 'Failed.'; return; }
@@ -939,14 +914,13 @@ const thumbImg = (cid, cls = 'tthumb') => `<img class="${cls}" alt="" data-thumb
 function loadThumbs(root = app) {   // images come through fetch so the sign-in token (needed in the phone apps) is sent
   root.querySelectorAll('img[data-thumb]').forEach(async i => { const r = await authFetch(`/api/catalog/${i.dataset.thumb}/thumb`); if (r.ok) i.src = URL.createObjectURL(await r.blob()); else i.classList.add('nothumb'); });
 }
-const naira = k => k ? '₦' + (k / 100).toLocaleString() : 'Free';
 const CSTATUS = { draft: 'Draft', in_review: 'In review', approved: 'Published', rejected: 'Changes requested' };
 const cpill = s => `<span class="pill s-${s}">${CSTATUS[s] || s}</span>`;
 const stars = r => r ? '★ ' + Number(r).toFixed(1) : 'No ratings yet';
 const fileB64 = f => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(f); });
 
 /* --- dashboard shell --- */
-const DASH = [['courses', 'My Courses'], ['students', 'My Students'], ['content', 'Course Content'], ['analytics', 'Analytics'], ['earnings', 'Earnings'], ['discussions', 'Discussions'], ['assignments', 'Assignments'], ['settings', 'Settings']];
+const DASH = [['courses', 'My Courses'], ['students', 'My Students'], ['content', 'Course Content'], ['analytics', 'Analytics'], ['discussions', 'Discussions'], ['assignments', 'Assignments'], ['settings', 'Settings']];
 async function dashPage(sec, id) {
   if (!S.user) { app.innerHTML = '<div class="empty"><h2>Sign in to open your dashboard</h2><button class="btn" id="di">Sign in</button></div>'; $('#di').onclick = () => requireUser(() => route()); return; }
   if (S.role !== 'instructor') { app.innerHTML = '<div class="empty"><h2>The dashboard is for tutors</h2><a class="btn" href="#/join">Become a tutor</a></div>'; return; }
@@ -964,10 +938,10 @@ async function dashPage(sec, id) {
     body.innerHTML = `<h1>${sec === 'courses' ? 'My Courses' : 'Course Content'}</h1>
       ${sec === 'content' ? '<p class="muted">Pick a course to edit its modules, video lessons, resources and quizzes.</p>' : ''}
       <form id="newc" class="inline-form"><input id="nc" maxlength="100" placeholder="Title of a new course" aria-label="Course title"><button class="btn">Create course</button></form><div id="ncErr" class="err" role="alert"></div>
-      ${list.length ? `<div class="clist">${list.map(c => `<div class="crow">${c.has_thumb ? thumbImg(c.id) : '<div class="tthumb nothumb"></div>'}<div class="cinfo"><b>${esc(c.title)}</b><div class="muted">${cpill(c.status)} · ${naira(c.price_kobo)} · updated ${when(c.updated)}</div>${c.status === 'rejected' && c.review_note ? `<div class="err">Reviewer: ${esc(c.review_note)}</div>` : ''}</div><a class="btn sm" href="#/dash/course/${c.id}">${sec === 'courses' ? 'Edit' : 'Open builder'}</a></div>`).join('')}</div>` : '<div class="empty"><p>You have not created a course yet.</p></div>'}`;
+      ${list.length ? `<div class="clist">${list.map(c => `<div class="crow">${c.has_thumb ? thumbImg(c.id) : '<div class="tthumb nothumb"></div>'}<div class="cinfo"><b>${esc(c.title)}</b><div class="muted">${cpill(c.status)} · updated ${when(c.updated)}</div>${c.status === 'rejected' && c.review_note ? `<div class="err">Reviewer: ${esc(c.review_note)}</div>` : ''}</div><a class="btn sm" href="#/dash/course/${c.id}">${sec === 'courses' ? 'Edit' : 'Open builder'}</a></div>`).join('')}</div>` : '<div class="empty"><p>You have not created a course yet.</p></div>'}`;
     loadThumbs(body);
     $('#newc').onsubmit = async e => { e.preventDefault(); const x = await api('POST', '/api/instructor/courses', { title: $('#nc').value.trim() }); if (!x.ok) { $('#ncErr').textContent = x.data.error || 'Could not create.'; return; } location.hash = '#/dash/course/' + x.data.id; };
-  } else if (sec === 'analytics' || sec === 'earnings' || sec === 'settings') {
+  } else if (sec === 'analytics' || sec === 'settings') {
     const r = await api('GET', '/api/instructor/summary'), s = r.data;
     if (!r.ok) { body.innerHTML = `<p class="err">${esc(s.error || 'Could not load.')}</p>`; return; }
     if (sec === 'analytics') {
@@ -975,18 +949,9 @@ async function dashPage(sec, id) {
       body.innerHTML = `<h1>Analytics</h1><div class="stats"><div><b>${s.enrollments}</b>enrolments</div><div><b>${s.rating ? Number(s.rating).toFixed(1) : '—'}</b>average rating (${s.reviews} reviews)</div><div><b>${by.approved || 0}</b>published courses</div><div><b>${(by.draft || 0) + (by.rejected || 0) + (by.in_review || 0)}</b>not published</div></div>
         ${s.per_course.length ? `<table class="tbl"><thead><tr><th>Course</th><th>Status</th><th>Enrolments</th><th>Rating</th></tr></thead><tbody>${s.per_course.map(c => `<tr><td>${esc(c.title)}</td><td>${cpill(c.status)}</td><td>${c.enrollments}</td><td>${stars(c.rating)}</td></tr>`).join('')}</tbody></table>` : ''}
         <p class="muted">Enrolments and ratings only. Page views, completion rates and watch time are not tracked yet.</p>`;
-    } else if (sec === 'earnings') {
-      const e = s.earnings;
-      const dt = t => t ? new Date(t * 1000).toLocaleDateString() : '';
-      body.innerHTML = `<h1>Earnings</h1>${e.payments_enabled ? '' : '<div class="status s-pending"><span class="pill">Payments not switched on</span><p>Learners cannot buy courses until the payment key is added to the server.</p></div>'}
-        <div class="stats"><div><b>${naira(e.earned_kobo) === 'Free' ? '₦0' : naira(e.earned_kobo)}</b>earned (${e.share_percent}% of each sale)</div><div><b>${naira(e.paid_out_kobo) === 'Free' ? '₦0' : naira(e.paid_out_kobo)}</b>paid out to you</div><div><b>${naira(e.available_kobo) === 'Free' ? '₦0' : naira(e.available_kobo)}</b>waiting to be paid</div></div>
-        <h2>Sales</h2>${e.sales.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Course</th><th>Learner</th><th>Sale</th><th>Your share</th></tr></thead><tbody>${e.sales.map(x => `<tr><td>${dt(x.paid_at)}</td><td>${esc(x.course_title)}</td><td>${esc((x.buyer || 'Former learner').split(' ')[0])}</td><td>${naira(x.amount_kobo)}</td><td>${naira(x.tutor_share_kobo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No sales yet.</p>'}
-        <h2>Payouts</h2>${e.payouts.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Reference</th></tr></thead><tbody>${e.payouts.map(x => `<tr><td>${dt(x.paid_at)}</td><td>${naira(x.amount_kobo)}</td><td>${esc(x.reference)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No payouts yet.</p>'}
-        <p>Paid to: ${e.bank_name ? `${esc(e.bank_name)} account ending ${esc(e.account_last4)} · ${esc(e.currency)} · ${esc(e.payout_pref || '')}` : 'no payout details on file'}.</p>
-        <p class="muted">An administrator sends your balance by bank transfer and records it here. Payment-processor fees are not deducted from your share. The split shown is a placeholder until the Revenue Sharing Agreement is finalised.</p>`;
     } else {
       body.innerHTML = `<h1>Settings</h1><table class="tbl kv"><tr><th>Name</th><td>${esc(s.settings.name)}</td></tr><tr><th>Email</th><td>${esc(s.settings.email)}</td></tr><tr><th>Professional title</th><td>${esc(s.settings.title || '—')}</td></tr><tr><th>Country</th><td>${esc(s.settings.country || '—')}</td></tr></table>
-        <p class="muted">Editing your profile or payout details after approval is not built yet. To change them, contact support.</p><p><a href="#/my">Delete my account</a> is on the My Learning page.</p>`;
+        <p class="muted">Editing your profile after approval is not built yet. To change them, contact support.</p><p><a href="#/my">Delete my account</a> is on the My Learning page.</p>`;
     }
   } else if (sec === 'discussions') {
     body.innerHTML = '<h1>Discussions</h1><div class="empty"><h2>Not built yet</h2><p>Learner questions and course discussions are planned but do not exist yet.</p></div>';
@@ -1027,7 +992,7 @@ function tabDetails(locked) {
     <div class="two">${fld('d_cat', 'Category', `<select id="d_cat"${ro(locked)}>${optHtml(o.categories, c.category)}</select>`)}${fld('d_level', 'Difficulty', `<select id="d_level"${ro(locked)}>${optHtml(o.levels, c.level)}</select>`)}</div>
     ${fld('d_desc', 'Description', `<textarea id="d_desc" rows="5" maxlength="3000"${ro(locked)}>${esc(c.description || '')}</textarea>`, 'At least 50 characters. This is what learners read before they enrol.')}
     ${fld('d_obj', 'Learning objectives', `<textarea id="d_obj" rows="4"${ro(locked)}>${esc(c.objectives.join('\n'))}</textarea>`, 'One per line, up to 10. What will learners be able to do?')}
-    <div class="two">${fld('d_dur', 'Total duration (minutes)', inp('d_dur', c.duration_minutes || '', 'type="number" min="1" max="6000"' + ro(locked)))}${fld('d_price', 'Price in naira (0 = free)', inp('d_price', (c.price_kobo || 0) / 100, 'type="number" min="0" step="1"' + ro(locked)), 'Paid courses can be created now, but learners cannot buy them until payments are set up.')}</div>
+    <div class="two">${fld('d_dur', 'Total duration (minutes)', inp('d_dur', c.duration_minutes || '', 'type="number" min="1" max="6000"' + ro(locked)))}<div></div></div>
     <label class="chkline"><input type="checkbox" id="d_cert"${c.certificate ? ' checked' : ''}${ro(locked)}> Offer a certificate of completion</label>
     <div class="fld"><label>Thumbnail</label>${c.has_thumb ? thumbImg(c.id, 'tthumb big') : '<p class="muted">No thumbnail yet.</p>'}<input type="file" id="d_thumb" accept="image/png,image/jpeg"${ro(locked)}><small class="muted">JPG or PNG, up to 3 MB.</small></div>
     <div id="dErr" class="err" role="alert"></div>${locked ? '' : '<button class="btn" type="submit">Save details</button> <button type="button" class="btn alt danger" id="delc">Delete course</button>'}</form>`;
@@ -1042,7 +1007,7 @@ function tabDetails(locked) {
   $('#df').onsubmit = async e => {
     e.preventDefault();
     const x = await api('PUT', `/api/instructor/courses/${c.id}`, { title: val('d_title'), category: val('d_cat'), level: val('d_level'), description: val('d_desc'),
-      objectives: $('#d_obj').value.split('\n').map(s => s.trim()).filter(Boolean), duration_minutes: val('d_dur'), price_naira: val('d_price') || 0, certificate: $('#d_cert').checked });
+      objectives: $('#d_obj').value.split('\n').map(s => s.trim()).filter(Boolean), duration_minutes: val('d_dur'), certificate: $('#d_cert').checked });
     if (!x.ok) { $('#dErr').textContent = x.data.error || 'Could not save.'; return; } $('#dErr').textContent = ''; await refreshBuilder(); $('#tabBody').insertAdjacentHTML('afterbegin', '<div class="okmsg">Saved.</div>');
   };
 }
@@ -1172,17 +1137,17 @@ async function adminCourses(id) {
   if (!S.user || S.role !== 'admin') return adminPage();
   if (id) return adminCourse(+id);
   const tab = ADMIN_CTABS.includes(adminCourses.tab) ? adminCourses.tab : 'in_review';
-  app.innerHTML = `<section class="wiz wide"><h1>Course review</h1><p><a href="#/admin">Tutor applications</a> · <b>Courses</b> · <a href="#/admin/payouts">Payouts</a></p><div class="tabs2 admintabs">${ADMIN_CTABS.map(t => `<button type="button" data-t="${t}" class="${t === tab ? 'on' : ''}">${CSTATUS[t]}</button>`).join('')}</div><div id="adList"><p class="muted">Loading…</p></div></section>`;
+  app.innerHTML = `<section class="wiz wide"><h1>Course review</h1><p><a href="#/admin">Tutor applications</a> · <b>Courses</b></p><div class="tabs2 admintabs">${ADMIN_CTABS.map(t => `<button type="button" data-t="${t}" class="${t === tab ? 'on' : ''}">${CSTATUS[t]}</button>`).join('')}</div><div id="adList"><p class="muted">Loading…</p></div></section>`;
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { adminCourses.tab = b.dataset.t; adminCourses(); });
   const r = await api('GET', '/api/admin/courses?status=' + tab);
-  $('#adList').innerHTML = r.ok && r.data.courses.length ? `<table class="tbl"><thead><tr><th>Course</th><th>Tutor</th><th>Price</th><th>Submitted</th><th></th></tr></thead><tbody>${r.data.courses.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.tutor)}</td><td>${naira(c.price_kobo)}</td><td>${when(c.submitted_at)}</td><td><a class="btn sm" href="#/admin/course/${c.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<div class="empty"><p>No courses here.</p></div>';
+  $('#adList').innerHTML = r.ok && r.data.courses.length ? `<table class="tbl"><thead><tr><th>Course</th><th>Tutor</th><th>Submitted</th><th></th></tr></thead><tbody>${r.data.courses.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.tutor)}</td><td>${when(c.submitted_at)}</td><td><a class="btn sm" href="#/admin/course/${c.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<div class="empty"><p>No courses here.</p></div>';
 }
 async function adminCourse(id) {
   app.innerHTML = '<div class="empty"><h2>Loading…</h2></div>';
   const r = await api('GET', '/api/admin/courses/' + id);
   if (!r.ok) { app.innerHTML = `<div class="empty"><h2>${esc(r.data.error || 'Not found')}</h2><a class="btn" href="#/admin/courses">Back</a></div>`; return; }
   const c = r.data.course, acts = { in_review: ['approve', 'reject'], approved: ['unpublish'] }[c.status] || [];
-  app.innerHTML = `<section class="wiz wide"><a href="#/admin/courses">← All courses</a><h1>${esc(c.title)} ${cpill(c.status)}</h1><p class="muted">By ${esc(r.data.tutor)} · ${naira(c.price_kobo)} · ${esc(c.category || '—')} · ${esc(c.level || '—')} · ${c.duration_minutes || '?'} min · certificate: ${c.certificate ? 'yes' : 'no'}</p>
+  app.innerHTML = `<section class="wiz wide"><a href="#/admin/courses">← All courses</a><h1>${esc(c.title)} ${cpill(c.status)}</h1><p class="muted">By ${esc(r.data.tutor)} · ${esc(c.category || '—')} · ${esc(c.level || '—')} · ${c.duration_minutes || '?'} min · certificate: ${c.certificate ? 'yes' : 'no'}</p>
     ${c.has_thumb ? thumbImg(c.id, 'tthumb big') : ''}<p>${esc(c.description || '')}</p><h2>Objectives</h2><ul>${c.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
     <h2>Curriculum</h2>${c.sections.map(s => `<p><b>${esc(s.title)}</b></p><ul>${s.lessons.map(l => `<li>${l.kind === 'video' ? `▶ ${esc(l.title)} — <a href="${l.video_provider === 'vimeo' ? 'https://vimeo.com/' : 'https://www.youtube.com/watch?v='}${esc(l.video_id)}" target="_blank" rel="noopener noreferrer">open video</a>` : `📄 ${esc(l.title)}`}${l.content_text ? `<details><summary>Text</summary><div class="ltext">${esc(l.content_text)}</div></details>` : ''}</li>`).join('')}</ul>`).join('')}
     <h2>Resources</h2><ul>${c.resources.map(x => `<li>${esc(x.title)} (${esc(x.name)}) <button class="btn sm alt rdl" data-r="${x.id}" data-n="${esc(x.name)}">Download</button></li>`).join('') || '<li class="muted">None</li>'}</ul>
@@ -1195,29 +1160,11 @@ async function adminCourse(id) {
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const x = await api('POST', `/api/admin/courses/${id}/decision`, { decision: b.dataset.a, note: $('#cnote').value.trim() }); if (!x.ok) { $('#cErr').textContent = x.data.error || 'Failed.'; return; } adminCourse(id); });
 }
 
-/* --- admin: payouts --- */
-async function adminPayouts() {
-  if (!S.user || S.role !== 'admin') return adminPage();
-  app.innerHTML = '<section class="wiz wide"><h1>Payouts</h1><p><a href="#/admin">Tutor applications</a> · <a href="#/admin/courses">Courses</a> · <b>Payouts</b></p><div id="po"><p class="muted">Loading…</p></div></section>';
-  const r = await api('GET', '/api/admin/payouts'); if (!r.ok) { $('#po').innerHTML = `<p class="err">${esc(r.data.error || 'Could not load.')}</p>`; return; }
-  const d = r.data, n = k => naira(k) === 'Free' ? '₦0' : naira(k);
-  $('#po').innerHTML = `<div class="stats"><div><b>${n(d.sales.gross_kobo)}</b>gross sales (${d.sales.orders} orders)</div><div><b>${n(d.sales.platform_kobo)}</b>School of Life share</div><div><b>${d.tutor_share_percent}%</b>tutor share (set by SOL_TUTOR_SHARE_PERCENT)</div></div>
-    <p class="muted">Pay tutors by bank transfer from your own bank, then record the transfer here. Open the tutor’s application to reveal the full account number (that is logged).</p>
-    <h2>Balances</h2>${d.tutors.length ? `<table class="tbl"><thead><tr><th>Tutor</th><th>Bank</th><th>Earned</th><th>Paid out</th><th>Owed</th><th>Record a payout</th></tr></thead><tbody>${d.tutors.map(t => `<tr><td><a href="#/admin/${t.instructor_id}">${esc(t.name)}</a></td><td>${esc(t.bank_name || '—')} ••••${esc(t.account_last4 || '')}</td><td>${n(t.earned_kobo)}</td><td>${n(t.paid_out_kobo)}</td><td><b>${n(t.available_kobo)}</b></td><td>${t.available_kobo ? `<form class="pf" data-i="${t.instructor_id}" data-max="${t.available_kobo}"><input class="pa" type="number" step="0.01" min="0.01" value="${t.available_kobo / 100}" aria-label="Amount in naira"><input class="pr" placeholder="Transfer reference" maxlength="60"><button class="btn sm">Record</button><div class="err pe"></div></form>` : '—'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No sales yet.</p>'}
-    <h2>History</h2>${d.history.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Tutor</th><th>Amount</th><th>Reference</th></tr></thead><tbody>${d.history.map(x => `<tr><td>${when(x.paid_at)}</td><td>${esc(x.name)}</td><td>${n(x.amount_kobo)}</td><td>${esc(x.reference)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None yet.</p>'}`;
-  document.querySelectorAll('.pf').forEach(f => f.onsubmit = async e => {
-    e.preventDefault(); const amt = Math.round(parseFloat(f.querySelector('.pa').value) * 100);
-    if (!confirm(`Record a payout of ₦${(amt / 100).toLocaleString()}? Only do this after the bank transfer has been sent.`)) return;
-    const x = await api('POST', '/api/admin/payouts', { instructor_id: +f.dataset.i, amount_kobo: amt, reference: f.querySelector('.pr').value.trim() });
-    if (!x.ok) { f.querySelector('.pe').textContent = x.data.error || 'Failed.'; return; } adminPayouts();
-  });
-}
-
 /* --- learners: tutor courses --- */
 async function tutorCourses() {
   app.innerHTML = '<h1 style="margin-top:28px">Tutor courses</h1><div id="tcl"><p class="muted">Loading…</p></div>';
   const r = await api('GET', '/api/catalog'), list = r.data.courses || [];
-  $('#tcl').innerHTML = list.length ? `<div class="grid">${list.map(c => `<a class="card" href="#/tc/${c.id}">${c.has_thumb ? thumbImg(c.id, 'cardthumb') : '<div class="thumb">☀</div>'}<div class="card-b"><span class="tag">${esc(c.category || '')}</span><h3>${esc(c.title)}</h3><div class="by">${esc(c.tutor)}</div><div class="meta"><span class="star">${stars(c.rating)}</span><span>${esc(S_LEVEL[c.level] || '')}</span><span>${naira(c.price_kobo)}</span><span>${c.learners} learners</span></div></div></a>`).join('')}</div>` : '<div class="empty"><h3>No tutor courses yet</h3><p>Approved tutors are building their courses. Check back soon.</p></div>';
+  $('#tcl').innerHTML = list.length ? `<div class="grid">${list.map(c => `<a class="card" href="#/tc/${c.id}">${c.has_thumb ? thumbImg(c.id, 'cardthumb') : '<div class="thumb">☀</div>'}<div class="card-b"><span class="tag">${esc(c.category || '')}</span><h3>${esc(c.title)}</h3><div class="by">${esc(c.tutor)}</div><div class="meta"><span class="star">${stars(c.rating)}</span><span>${esc(S_LEVEL[c.level] || '')}</span><span>${c.learners} learners</span></div></div></a>`).join('')}</div>` : '<div class="empty"><h3>No tutor courses yet</h3><p>Approved tutors are building their courses. Check back soon.</p></div>';
   loadThumbs();
 }
 const S_LEVEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
@@ -1243,7 +1190,7 @@ async function certPage(code) {
 }
 async function adminCerts() {
   if (!S.user || S.role !== 'admin') return adminPage();
-  app.innerHTML = `<section class="wiz"><h1>Certificates</h1><p><a href="#/admin">Tutor applications</a> · <a href="#/admin/courses">Courses</a> · <a href="#/admin/payouts">Payouts</a> · <b>Certificates</b></p>
+  app.innerHTML = `<section class="wiz"><h1>Certificates</h1><p><a href="#/admin">Tutor applications</a> · <a href="#/admin/courses">Courses</a> · <b>Certificates</b></p>
     <form id="cl" class="inline-form"><input id="ccode" placeholder="Certificate code, e.g. AB3D-EF4G-HJ5K" maxlength="14" aria-label="Certificate code"><button class="btn">Look up</button></form><div id="cres"></div></section>`;
   $('#cl').onsubmit = async e => {
     e.preventDefault(); const code = $('#ccode').value.trim().toUpperCase(); const r = await api('GET', '/api/certificates/' + encodeURIComponent(code));
@@ -1262,19 +1209,12 @@ async function tutorCourse(id) {
   const c = r.data.course, all = c.sections.flatMap(s => s.lessons), pr = c.progress || { lessons: [], total_lessons: all.length, total_quizzes: c.quizzes.length, quizzes_passed: 0, complete: false, certificate: null }, doneL = pr.lessons;   // progress comes from the server, so a certificate can be trusted
   if (TC.id !== id) TC = { id, sel: all.length ? all[0].id : null };
   const cur = all.find(l => l.id === TC.sel), pctv = all.length ? Math.round(doneL.length / all.length * 100) : 0;
-  const head = `<a href="#/tutors">← Tutor courses</a><h1>${esc(c.title)}</h1><p class="muted">By ${esc(c.tutor)} · ${esc(c.category || '')} · ${esc(S_LEVEL[c.level] || '')} · ${c.duration_minutes || '?'} min · ${stars(c.rating)} (${c.reviews}) · ${c.learners} learners · ${naira(c.price_kobo)}${c.certificate ? ' · certificate' : ''}</p>${c.owner_preview && c.status !== 'approved' ? '<div class="status s-pending"><p>Preview: this course is not published yet.</p></div>' : ''}`;
+  const head = `<a href="#/tutors">← Tutor courses</a><h1>${esc(c.title)}</h1><p class="muted">By ${esc(c.tutor)} · ${esc(c.category || '')} · ${esc(S_LEVEL[c.level] || '')} · ${c.duration_minutes || '?'} min · ${stars(c.rating)} (${c.reviews}) · ${c.learners} learners ${c.certificate ? ' · certificate' : ''}</p>${c.owner_preview && c.status !== 'approved' ? '<div class="status s-pending"><p>Preview: this course is not published yet.</p></div>' : ''}`;
   if (!c.enrolled) {
     app.innerHTML = `<section class="wiz wide">${head}${c.has_thumb ? thumbImg(c.id, 'tthumb big') : ''}<p>${esc(c.description || '')}</p><h2>What you will learn</h2><ul>${c.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
       <h2>Course outline</h2>${c.sections.map(s => `<p><b>${esc(s.title)}</b></p><ul>${s.lessons.map(l => `<li>${l.kind === 'video' ? '▶' : '📄'} ${esc(l.title)}</li>`).join('')}</ul>`).join('')}
-      <div id="enMsg" class="err" role="alert"></div><button class="btn" id="enr">${c.price_kobo ? 'Buy this course (' + naira(c.price_kobo) + ')' : 'Enrol for free'}</button></section>`;
+      <div id="enMsg" class="err" role="alert"></div><button class="btn" id="enr">Enrol for free</button></section>`;
     loadThumbs(); $('#enr').onclick = () => requireUser(async () => {
-      if (c.price_kobo) {   // paid: Paystack's page takes the card details, never ours
-        $('#enMsg').textContent = ''; $('#enr').disabled = true;
-        const p = await api('POST', `/api/catalog/${id}/checkout`, {}); $('#enr').disabled = false;
-        if (!p.ok) { $('#enMsg').textContent = p.data.error || 'Could not start the payment.'; return; }
-        if (APP) window.open(p.data.authorization_url, '_system'); else location.href = p.data.authorization_url;
-        return;
-      }
       const x = await api('POST', `/api/catalog/${id}/enroll`, {}); if (!x.ok) { $('#enMsg').textContent = x.data.error || 'Could not enrol.'; return; } tutorCourse(id); });
     return;
   }
@@ -1302,18 +1242,6 @@ async function tutorCourse(id) {
   const rv = $('#rvw'); if (rv) rv.onsubmit = async e => { e.preventDefault(); const x = await api('POST', `/api/catalog/${id}/review`, { rating: +val('rv_n'), comment: val('rv_c') }); $('#rvm').textContent = x.ok ? 'Thank you! Your review is saved.' : (x.data.error || 'Could not save.'); };
 }
 
-async function payReturn(ref) {
-  app.innerHTML = '<div class="empty"><h2>Checking your payment…</h2></div>';
-  if (!S.user) { app.innerHTML = '<div class="empty"><h2>Sign in to finish</h2><p>Sign in to the account you paid with and we will confirm your payment.</p><button class="btn" id="pi">Sign in</button></div>'; $('#pi').onclick = () => requireUser(() => payReturn(ref)); return; }
-  let r = await api('POST', '/api/payments/verify', { reference: ref });
-  for (let i = 0; r.ok && r.data.status === 'pending' && i < 4; i++) { await new Promise(x => setTimeout(x, 2000)); r = await api('POST', '/api/payments/verify', { reference: ref }); }
-  const st = r.ok ? r.data.status : 'error';
-  if (st === 'paid') { app.innerHTML = `<div class="empty"><h2>Payment received</h2><p>Thank you! The course is yours. A receipt is on its way to your email.</p><a class="btn" href="#/tc/${r.data.course_id}">Start learning</a></div>`; return; }
-  const why = { pending: 'Your payment has not been confirmed yet. If you were charged, wait a minute and press the button again; it is safe to retry.', failed: 'The payment did not go through. You have not been charged.', mismatch: 'The amount paid did not match the price, so the course was not unlocked. Please contact support with your reference.', error: 'We could not reach the payment service. If you were charged, press the button again in a minute.' }[st] || 'Something went wrong.';
-  app.innerHTML = `<div class="empty"><h2>We could not confirm the payment</h2><p>${why}</p><p class="muted">Reference: ${esc(ref || '')}</p><button class="btn" id="pr">Check again</button> <a class="btn alt" href="#/tutors">Tutor courses</a></div>`;
-  $('#pr').onclick = () => payReturn(ref);
-}
-
 function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const p = path.split('/').filter(Boolean), q = new URLSearchParams(qs || '');
@@ -1327,13 +1255,11 @@ function route() {
   else if (p[0] === 'teach') teachPage();
   else if (p[0] === 'admin' && p[1] === 'courses') adminCourses();
   else if (p[0] === 'admin' && p[1] === 'course') adminCourses(p[2]);
-  else if (p[0] === 'admin' && p[1] === 'payouts') adminPayouts();
   else if (p[0] === 'admin' && p[1] === 'certs') adminCerts();
   else if (p[0] === 'admin') adminPage(p[1]);
   else if (p[0] === 'dash') dashPage(p[1], p[2]);
   else if (p[0] === 'tutors') tutorCourses();
   else if (p[0] === 'cert') certPage(p[1] || '');
-  else if (p[0] === 'pay') payReturn(q.get('reference') || q.get('trxref') || '');
   else if (p[0] === 'tc') tutorCourse(+p[1]);
   else if (p[0] === 'verify') { const t = q.get('token') || ''; history.replaceState(null, '', '#/verify'); verifyPage(t); }   // keep the one-time token out of the address bar and history
   else if (p[0] === 'reset') { const t = q.get('token') || ''; history.replaceState(null, '', '#/reset'); resetPage(t); }
@@ -1341,8 +1267,8 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 // Emailed links are /verify?token=... and /reset?token=... (path-based so phones can open them in the app); turn them into app routes.
-if (location.pathname === '/verify' || location.pathname === '/reset' || location.pathname === '/pay-return') {
-  history.replaceState(null, '', '/#' + location.pathname.replace('/pay-return', '/pay') + location.search);   // no hashchange event: the boot code below routes once
+if (location.pathname === '/verify' || location.pathname === '/reset') {
+  history.replaceState(null, '', '/#' + location.pathname + location.search);   // no hashchange event: the boot code below routes once
 }
 (APP ? tokenStore.load() : Promise.resolve()).then(() => api('GET', '/api/me')).then(r => { applyAccount(r.ok ? r.data.user : null, r.ok ? r.data.data : null); authUI(); route(); });
 })();

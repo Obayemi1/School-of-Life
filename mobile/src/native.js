@@ -20,6 +20,5 @@ App.addListener('appUrlOpen', ev => {
   try {
     const u = new URL(ev.url);
     if (u.pathname === '/verify' || u.pathname === '/reset') window.location.hash = '#' + u.pathname + u.search;
-    else if (u.pathname === '/pay-return') window.location.hash = '#/pay' + u.search;   // back from Paystack's page
   } catch (e) { /* ignore malformed links */ }
 });
