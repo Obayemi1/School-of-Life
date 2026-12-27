@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("SOL_DATA_DIR", Path(__file__).resolve().parent))   # on Render this is the persistent disk (e.g. /var/data)
 DB_PATH = Path(os.environ.get("SOL_DB", DATA_DIR / "school.db"))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)   # the data folder may not exist yet (e.g. /tmp/sol-data on a free Render instance)
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8000"))
 SECURE = os.environ.get("SOL_SECURE_COOKIES") == "1"
